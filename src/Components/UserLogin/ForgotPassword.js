@@ -119,7 +119,7 @@ export default function ForgotPassword() {
               style={{ marginBottom: 16 }}
               message={t('auth:forgot.unavailableTitle')}
               description={
-                <Trans i18nKey="auth:forgot.unavailableText" components={{ a: <Link to="/communication" /> }} />
+                <Trans i18nKey="auth:forgot.unavailableText" components={{ a: <Link to="/iletisim" /> }} />
               }
             />
           )}

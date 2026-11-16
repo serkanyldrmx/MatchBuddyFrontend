@@ -17,12 +17,96 @@
       ]
     },
     {
+      "id": "kvkk",
       "heading": "3. Kişisel verilerin işlenmesi (KVKK aydınlatma metni)",
       "paragraphs": [
-        "Ad, soyad, kullanıcı adı, e-posta, telefon, profil fotoğrafı, boy/kilo/yaş ve maç geçmişiniz; hesabınızı oluşturmak, maç eşleştirmesi ve takım dengeleme yapmak, rezervasyonları yürütmek ve güvenliği sağlamak amacıyla işlenir.",
-        "Google veya Facebook ile giriş yaparsanız sağlayıcının paylaştığı ad, e-posta ve profil fotoğrafı alınır.",
-        "Verileriniz yalnızca hizmetin gerektirdiği ölçüde, maç kurucuları ve rezervasyon yaptığınız tesislerle paylaşılır. Şifre sıfırlama kodları e-posta veya SMS sağlayıcısı aracılığıyla gönderilir.",
-        "Verilerinize erişme, düzeltilmesini veya silinmesini isteme haklarınız vardır. Verilerinizin bir kopyasını Ayarlar sayfasından indirebilirsiniz."
+        "Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca sizi bilgilendirmek için hazırlanmıştır. Bu bir rıza metni değildir; aşağıda ayrıca belirtilen durumlar dışında verileriniz açık rızanıza dayanılmadan işlenir.",
+        "Veri sorumlusu: Serkan Yıldırım (MatcBuddy). Bize matcbuddy.com/iletisim adresindeki iletişim sayfasından ulaşabilirsiniz."
+      ]
+    },
+    {
+      "heading": "3.1 İşlenen kişisel veriler",
+      "items": [
+        "Kimlik: ad, soyad, kullanıcı adı.",
+        "İletişim: e-posta adresi, telefon numarası (isteğe bağlı).",
+        "Profil: profil fotoğrafı, boy, kilo, yaş, adres/semt (isteğe bağlı olanlar dahil).",
+        "Kullanım ve işlem: kurduğunuz ve katıldığınız maçlar, katılım/iptal/gelmeme kayıtları, güvenilirlik puanı, maç sonu oyları ve puanlamalar, takımlar, arkadaşlıklar, mesajlar, rezervasyon talepleri.",
+        "Konum: yakındaki sahaları göstermek için, yalnızca cihazınızda izin verdiğinizde yaklaşık konum.",
+        "İşlem güvenliği: IP adresi, tarayıcı/cihaz bilgisi, oturum ve giriş kayıtları, doğrulama kodu kayıtları.",
+        "Sosyal giriş: Google veya Facebook ile girerseniz sağlayıcının paylaştığı ad, e-posta, profil fotoğrafı ve hesap kimliği.",
+        "Pazarlama: yalnızca ayrıca onay verdiyseniz ticari ileti tercihiniz."
+      ]
+    },
+    {
+      "heading": "3.2 İşleme amaçları",
+      "items": [
+        "Hesabınızı oluşturmak, oturumunuzu açık tutmak ve kimliğinizi doğrulamak.",
+        "Maç kurma, maça katılma, yedek bulma, takım dengeleme ve maç sonu puanlamayı yürütmek.",
+        "Anlaşmalı tesislerde rezervasyon talebinizi iletmek ve sonuçlandırmak.",
+        "Güvenilirlik puanını hesaplamak ve maç kurucularına göstermek.",
+        "Bildirim, doğrulama kodu ve şifre sıfırlama iletilerini göndermek.",
+        "Hizmetin güvenliğini sağlamak, kötüye kullanımı önlemek, hataları gidermek.",
+        "Yasal yükümlülükleri yerine getirmek ve yetkili kurumların taleplerini yanıtlamak.",
+        "Onay verdiyseniz kampanya ve duyuru iletmek."
+      ]
+    },
+    {
+      "heading": "3.3 Hukuki sebepler (KVKK m.5)",
+      "items": [
+        "Bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (m.5/2-c): hesap, maç, rezervasyon ve bildirim işlemleri.",
+        "Veri sorumlusunun hukuki yükümlülüğünü yerine getirmesi (m.5/2-ç): işlem güvenliği kayıtları ve resmi talepler.",
+        "Bir hakkın tesisi, kullanılması veya korunması (m.5/2-e): uyuşmazlık ve şikâyetlerin çözümü.",
+        "Temel hak ve özgürlüklerinize zarar vermemek kaydıyla meşru menfaat (m.5/2-f): güvenlik, kötüye kullanımın önlenmesi, güvenilirlik puanı ve hizmetin iyileştirilmesi.",
+        "Açık rıza (m.5/1) ve 6563 sayılı Kanun kapsamında onay: yalnızca ticari ileti gönderimi için; onayınızı istediğiniz zaman geri çekebilirsiniz."
+      ]
+    },
+    {
+      "heading": "3.4 Kimlere aktarılır",
+      "items": [
+        "Diğer oyuncular ve maç kurucuları: profilinizin herkese açık kısmı (ad, kullanıcı adı, fotoğraf, maç istatistikleri, güvenilirlik puanı).",
+        "Rezervasyon yaptığınız tesis: ad, soyad, telefon ve rezervasyon bilgileri.",
+        "Hizmet sağlayıcılar: sunucu barındırma, e-posta ve SMS gönderimi, telefon bildirimi altyapısı; yalnızca hizmetin gerektirdiği ölçüde.",
+        "Yetkili kamu kurum ve kuruluşları: yasal zorunluluk hâlinde."
+      ]
+    },
+    {
+      "heading": "3.5 Yurt dışına aktarım (KVKK m.9)",
+      "paragraphs": [
+        "Sunucu barındırma ve e-posta gönderimi hizmeti aldığımız sağlayıcılar ile Google ve Facebook (sosyal giriş) ve tarayıcı bildirim servisleri yurt dışında bulunabilir. Bu nedenle verilerinizin bir kısmı yurt dışına aktarılabilir.",
+        "Bu aktarımlar KVKK m.9'da öngörülen şartlara uygun olarak yapılır: yeterlilik kararı bulunması, Kişisel Verileri Koruma Kurulu'nun ilan ettiği standart sözleşme gibi uygun güvencelerden birinin sağlanması ya da kanunda sayılan arızi aktarım hâllerinden birinin (ör. sözleşmenin ifası için zorunlu olması) bulunması. Google veya Facebook ile giriş yapmayı seçerseniz bu sağlayıcıyla veri alışverişi sizin talebinizle gerçekleşir."
+      ]
+    },
+    {
+      "heading": "3.6 Toplama yöntemi",
+      "paragraphs": [
+        "Verileriniz; kayıt ve profil formları, uygulamayı kullanırken oluşan kayıtlar, sosyal giriş sağlayıcıları ve oturum için kullanılan zorunlu çerez ile tarayıcı depolaması aracılığıyla elektronik ortamda toplanır."
+      ]
+    },
+    {
+      "heading": "3.7 Saklama süresi",
+      "paragraphs": [
+        "Verileriniz hesabınız açık olduğu sürece saklanır. Hesabınızı Ayarlar sayfasından silebilirsiniz: silme işleminde ad, kullanıcı adı, e-posta, telefon ve fotoğraf gibi bilgiler silinir ya da anonimleştirilir; oturumlar, sosyal giriş bağlantıları, takip ve davetler silinir. Geçmiş maç sonuçları diğer oyuncuların kayıtları için anonim olarak kalır.",
+        "Mevzuatın saklamamızı zorunlu kıldığı kayıtlar (ör. işlem güvenliği kayıtları) ilgili süre boyunca saklanır, süre sonunda silinir, yok edilir veya anonimleştirilir."
+      ]
+    },
+    {
+      "heading": "3.8 Haklarınız (KVKK m.11)",
+      "items": [
+        "Kişisel verilerinizin işlenip işlenmediğini öğrenme ve işlenmişse bilgi talep etme.",
+        "İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme.",
+        "Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme.",
+        "Eksik veya yanlış işlenmişse düzeltilmesini isteme.",
+        "KVKK m.7'deki şartlar çerçevesinde silinmesini veya yok edilmesini isteme.",
+        "Düzeltme, silme ve yok etme işlemlerinin aktarıldığı üçüncü kişilere bildirilmesini isteme.",
+        "Münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına itiraz etme.",
+        "Kanuna aykırı işlenmesi sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme."
+      ]
+    },
+    {
+      "heading": "3.9 Nasıl başvurabilirsiniz",
+      "paragraphs": [
+        "Başvurunuzu matcbuddy.com/iletisim adresindeki iletişim formundan, hesabınıza kayıtlı e-posta adresini yazarak iletebilirsiniz. Başvurunuzda adınızı, soyadınızı, kullanıcı adınızı ve talebinizi açıkça belirtin; kimliğinizi doğrulamak için ek bilgi isteyebiliriz.",
+        "Başvurular, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ uyarınca en geç 30 gün içinde ücretsiz olarak sonuçlandırılır. Verilerinizin bir kopyasını Ayarlar sayfasından kendiniz de indirebilirsiniz."
       ]
     },
     {
@@ -31,5 +115,6 @@
         "Kampanya ve duyuru iletileri yalnızca ayrıca onay verdiyseniz gönderilir; onayınızı istediğiniz zaman geri çekebilirsiniz."
       ]
     }
-  ]
+  ],
+  "contact": "Sorularınız ve KVKK başvurularınız için: <a>İletişim sayfası</a>"
 }

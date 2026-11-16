@@ -1,25 +1,34 @@
 import React from 'react';
 import {
+  ArrowLeftOutlined,
+  ArrowRightOutlined,
   BellFilled,
+  BellOutlined,
   CalendarOutlined,
   CheckCircleFilled,
   CloudOutlined,
   CrownFilled,
   EnvironmentOutlined,
-  HomeFilled,
+  HomeOutlined,
+  InboxOutlined,
+  MenuOutlined,
   MessageOutlined,
   PlusOutlined,
   SafetyCertificateFilled,
+  SearchOutlined,
   StarFilled,
-  TeamOutlined,
   ThunderboltFilled,
+  ThunderboltOutlined,
   TrophyOutlined,
   UserOutlined,
 } from '@ant-design/icons';
+import Logo from '../../images/logo.png';
 
 /*
  * Tanıtım sitesindeki "ekran görüntüleri": uygulama ekranlarının sade, kodla çizilmiş maketleri.
  * Gerçek veri içermez; metinler örnektir (ekran görüntüsü yerine geçer, bu yüzden çeviri dosyasında değil).
+ * Görünüm uygulamanın gerçek ekranlarını izler (docs/tanitim/MatcBuddy-Tanitim.html): üst çubuk, yeşil karşılama kartı,
+ * eğik büyük başlıklar, limon düğmeler ve ortası yükseltilmiş alt menü.
  */
 
 export const PEOPLE = [
@@ -51,104 +60,169 @@ export function Avatar({ p, size = 28, ring }) {
   );
 }
 
-export function Phone({ children, className = '', label }) {
+/**
+ * Telefon maketi (tanıtım kitindeki cihaz çerçevesiyle aynı dil): koyu yeşil-gri metal çerçeve, iç çerçeve halkası,
+ * yan tuş, hap biçimli kamera adası ve üstte durum çubuğu. Çerçeve ölçüleri genişliğe göre (cqi) ölçeklenir;
+ * genişlik dışarıdan .lp-phone sınıflarıyla verilir.
+ * statusBar: "solid" (uygulama ekranı) | "clear" (kilit ekranı: arka plan görünür)
+ */
+export function Phone({ children, className = '', label, time = '21:04', statusBar = 'solid' }) {
   return (
     <div className={`lp-phone ${className}`} role="img" aria-label={label}>
-      <div className="lp-phone__notch" />
-      <div className="lp-phone__screen">{children}</div>
+      <div className="lp-phone__frame">
+        <div className="lp-phone__screen">
+          {children}
+          <StatusBar time={time} clear={statusBar === 'clear'} />
+        </div>
+      </div>
     </div>
   );
 }
 
-function StatusBar() {
+function StatusBar({ time, clear }) {
   return (
-    <div className="lp-sb" aria-hidden="true">
-      <span>21:04</span>
+    <div className={`lp-sb ${clear ? 'is-clear' : ''}`} aria-hidden="true">
+      <span>{time}</span>
       <span className="lp-sb__icons">
-        <i />
-        <i />
-        <i />
+        <span className="lp-sb__signal">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="lp-sb__battery" />
       </span>
     </div>
   );
 }
 
+/** Uygulamanın üst çubuğu: menü, logo, gelen kutusu, bildirim (rozetli) ve profil fotoğrafı */
+function AppBar() {
+  return (
+    <div className="lp-appbar">
+      <span className="lp-appbar__btn">
+        <MenuOutlined />
+      </span>
+      <span className="lp-appbar__logo">
+        <img src={Logo} alt="" />
+        <b>
+          Matc<em>Buddy</em>
+        </b>
+      </span>
+      <span className="lp-appbar__btn is-inbox">
+        <InboxOutlined />
+      </span>
+      <span className="lp-appbar__btn has-badge" data-badge="3">
+        <BellOutlined />
+      </span>
+      <Avatar p={PEOPLE[0]} size={24} />
+    </div>
+  );
+}
+
+/** Alt sayfa başlığı: "← Maç merkezi" */
+function BackBar({ children, right }) {
+  return (
+    <div className="lp-backbar">
+      <ArrowLeftOutlined /> <span>{children}</span>
+      {right && <span className="lp-backbar__right">{right}</span>}
+    </div>
+  );
+}
+
+/** Uygulamanın alt menüsü: ortada yükseltilmiş "Maç kur" düğmesi */
 function TabBar({ active = 'home' }) {
   const tabs = [
-    ['home', <HomeFilled />],
-    ['cal', <CalendarOutlined />],
-    ['add', <PlusOutlined />],
-    ['msg', <MessageOutlined />],
-    ['me', <UserOutlined />],
+    ['home', <HomeOutlined />, 'Maçlar'],
+    ['feed', <ThunderboltOutlined />, 'Akış'],
+    ['add', <PlusOutlined />, 'Maç kur'],
+    ['msg', <MessageOutlined />, 'Mesajlar'],
+    ['me', <UserOutlined />, 'Profil'],
   ];
   return (
     <div className="lp-tabbar">
-      {tabs.map(([k, icon]) => (
+      {tabs.map(([k, icon, label]) => (
         <span key={k} className={`${k === active ? 'is-active' : ''} ${k === 'add' ? 'is-add' : ''}`}>
-          {icon}
+          <i>{icon}</i>
+          <small>{label}</small>
         </span>
       ))}
     </div>
   );
 }
 
-/* ---------- Ana sayfa: sıradaki maç + eksik kadrolar ---------- */
+/** Kadro doluluk halkası (13/14) */
+function FillRing({ value, max }) {
+  return (
+    <span className="lp-fill">
+      <svg viewBox="0 0 36 36" className="lp-ring">
+        <circle cx="18" cy="18" r="15.5" />
+        <circle
+          cx="18"
+          cy="18"
+          r="15.5"
+          className="is-fill"
+          pathLength="100"
+          style={{ strokeDasharray: `${(value / max) * 100} 100` }}
+        />
+      </svg>
+      <span>
+        <b>
+          {value}/{max}
+        </b>
+        <small>Oyuncu</small>
+      </span>
+    </span>
+  );
+}
+
+/* ---------- Ana sayfa: karşılama kartı + sıradaki maç ---------- */
 export function ScreenHome() {
   return (
-    <div className="lp-scr">
-      <StatusBar />
-      <div className="lp-scr__hello">
-        <small>Hoş geldin, Serkan</small>
-        <strong>Bugün sahada mısın?</strong>
-      </div>
-      <div className="lp-next">
-        <div className="lp-next__top">
-          <span className="lp-pill is-lime">Sıradaki maçın</span>
-          <span className="lp-pill">
-            <CloudOutlined /> 18°
-          </span>
-        </div>
-        <strong className="lp-next__title">Kartallar – Moda Spor</strong>
-        <small>
-          <EnvironmentOutlined /> Yeşil Vadi · Saha 1 · Per 21:00
-        </small>
-        <div className="lp-count">
-          {[
-            ['02', 'gün'],
-            ['14', 'saat'],
-            ['37', 'dk'],
-          ].map(([n, l]) => (
-            <span key={l}>
-              <b>{n}</b>
-              <i>{l}</i>
-            </span>
-          ))}
-        </div>
-        <div className="lp-next__foot">
-          <span className="lp-stack">
-            {PEOPLE.slice(0, 5).map((p) => (
-              <Avatar key={p.ini} p={p} size={22} />
+    <div className="lp-scr has-tabs">
+      <AppBar />
+      <div className="lp-hcard">
+        <span className="lp-mlive">
+          <i /> Bu hafta 10 maç oynanıyor
+        </span>
+        <strong className="lp-hcard__title">
+          Sahaya çık,
+          <br />
+          <em>kadroyu tamamla.</em>
+        </strong>
+        <small className="lp-hcard__text">Şu an 53 oyunculuk boş yer var. Maçını kur, takımını topla.</small>
+        <span className="lp-mbtn is-primary">
+          <PlusOutlined /> Maç oluştur
+        </span>
+        <span className="lp-mbtn">
+          <SearchOutlined /> Eksik kadroları gör
+        </span>
+        <div className="lp-next">
+          <span className="lp-kicker">Sıradaki maçın</span>
+          <strong className="lp-next__title">Kadıköy derbisi</strong>
+          <small>
+            <EnvironmentOutlined /> Yeşil Vadi · Per 21:00
+          </small>
+          <div className="lp-count">
+            {[
+              ['00', 'gün'],
+              ['19', 'saat'],
+              ['30', 'dk'],
+            ].map(([n, l]) => (
+              <span key={l}>
+                <b>{n}</b>
+                <i>{l}</i>
+              </span>
             ))}
-          </span>
-          <span className="lp-next__fill">13/14</span>
+          </div>
+          <div className="lp-next__foot">
+            <FillRing value={13} max={14} />
+            <span className="lp-next__go">
+              Maç merkezi <ArrowRightOutlined />
+            </span>
+          </div>
         </div>
       </div>
-      <div className="lp-scr__sec">Kadrosu eksik maçlar</div>
-      {[
-        ['Cuma 20:00', 'Kadıköy Arena', '2 kişi', 'is-lime'],
-        ['Cmt 11:00', 'Moda Halı Saha', '1 kişi', 'is-gold'],
-      ].map(([when, where, need, tone]) => (
-        <div key={when} className="lp-row">
-          <span className={`lp-row__icon ${tone}`}>
-            <TeamOutlined />
-          </span>
-          <span className="lp-row__txt">
-            <strong>{when}</strong>
-            <small>{where}</small>
-          </span>
-          <span className="lp-row__btn">{need} · Katıl</span>
-        </div>
-      ))}
       <TabBar />
     </div>
   );
@@ -160,13 +234,15 @@ export function ScreenBooking() {
   const state = ['busy', 'free', 'busy', 'free', 'pick', 'deal', 'free', 'busy'];
   return (
     <div className="lp-scr">
-      <StatusBar />
+      <AppBar />
+      <BackBar>Tüm tesisler</BackBar>
       <div className="lp-venue">
         <div className="lp-venue__img">
           <span className="lp-pill is-gold">
             <ThunderboltFilled /> %20 fırsat
           </span>
         </div>
+        <span className="lp-kicker">Anlaşmalı tesis</span>
         <strong>Yeşil Vadi Spor</strong>
         <small>
           <StarFilled className="lp-gold" /> 4,8 · Kapalı · Sentetik çim · Duş · Otopark
@@ -190,7 +266,9 @@ export function ScreenBooking() {
           <b className="lp-lime">229 ₺</b>
         </div>
       </div>
-      <div className="lp-cta">Maçı kur ve talep gönder</div>
+      <div className="lp-cta">
+        <CalendarOutlined /> Maçı kur, talep gönder
+      </div>
     </div>
   );
 }
@@ -198,8 +276,7 @@ export function ScreenBooking() {
 /* ---------- 02: işletme onayı ---------- */
 export function ScreenApproved() {
   return (
-    <div className="lp-scr">
-      <StatusBar />
+    <div className="lp-scr has-tabs">
       <div className="lp-push">
         <span className="lp-push__app">
           <BellFilled />
@@ -232,7 +309,7 @@ export function ScreenApproved() {
         <small>Haftalık sabit maç</small>
         <strong>Her perşembe 21:00 · 8 hafta</strong>
       </div>
-      <TabBar active="cal" />
+      <TabBar />
     </div>
   );
 }
@@ -241,7 +318,7 @@ export function ScreenApproved() {
 export function ScreenSquad() {
   return (
     <div className="lp-scr">
-      <StatusBar />
+      <BackBar right={<span className="lp-pill is-lime">Kadrodasın</span>}>Maç merkezi</BackBar>
       <div className="lp-squad">
         <svg viewBox="0 0 36 36" className="lp-ring">
           <circle cx="18" cy="18" r="15.5" />
@@ -284,7 +361,7 @@ export function ScreenSquad() {
 export function ScreenMatchDay() {
   return (
     <div className="lp-scr">
-      <StatusBar />
+      <BackBar right={<span className="lp-pill is-green">Onaylandı</span>}>Fikstür</BackBar>
       <div className="lp-weather">
         <CloudOutlined />
         <span>
@@ -332,7 +409,7 @@ export function ScreenMatchDay() {
 export function ScreenPost() {
   return (
     <div className="lp-scr">
-      <StatusBar />
+      <BackBar>Maç sonucu</BackBar>
       <div className="lp-score">
         <span>
           <small>Kartallar</small>

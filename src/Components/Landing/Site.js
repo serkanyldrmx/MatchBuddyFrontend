@@ -1,7 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightOutlined, ArrowUpOutlined, CloseOutlined, MenuOutlined } from '@ant-design/icons';
+import {
+  AppstoreOutlined,
+  ArrowRightOutlined,
+  ArrowUpOutlined,
+  CloseOutlined,
+  MenuOutlined,
+  MessageOutlined,
+  PlayCircleOutlined,
+  QuestionCircleOutlined,
+  ShopOutlined,
+} from '@ant-design/icons';
 import { getToken } from '../../api/config';
 import { getCurrentUser } from '../../utils/format';
 import { homePathFor } from '../../utils/roles';
@@ -12,7 +22,8 @@ import './Site.css';
 
 /*
  * Tanıtım sitesinin ortak kabuğu: üst menü, alt bilgi, sayfa geçişi ve imleç efektleri.
- * Ana sayfa ("/"), Mesajlaşma ("/mesajlasma") ve İşletmeler ("/isletmeler") bunu kullanır.
+ * Ana sayfa ("/"), Mesajlaşma ("/mesajlasma"), İşletmeler ("/isletmeler"), İletişim ("/iletisim")
+ * ve Hakkımızda ("/hakkimizda") bunu kullanır.
  */
 
 // Menü: "/#id" ana sayfadaki bölüme, diğerleri ayrı sayfaya gider
@@ -22,6 +33,18 @@ export const NAV = [
   { key: 'messaging', to: '/mesajlasma' },
   { key: 'business', to: '/isletmeler' },
   { key: 'faq', to: '/#faq' },
+];
+
+// Telefon menüsü: bölümler + iletişim
+const DRAWER = [...NAV, { key: 'contact', to: '/iletisim' }];
+
+// Telefonda menüyü açmadan görünen kısa yol şeridi: önce ayrı sayfalar (yoksa menüde kayboluyorlardı)
+const CHIPS = [
+  { key: 'messaging', to: '/mesajlasma', icon: <MessageOutlined /> },
+  { key: 'business', to: '/isletmeler', icon: <ShopOutlined /> },
+  { key: 'story', to: '/#story', icon: <PlayCircleOutlined /> },
+  { key: 'features', to: '/#features', icon: <AppstoreOutlined /> },
+  { key: 'faq', to: '/#faq', icon: <QuestionCircleOutlined /> },
 ];
 
 export function LandingBrand() {
@@ -364,8 +387,24 @@ function Nav({ sections }) {
           </button>
         </div>
       </div>
+      {/* Telefon / tablet: sayfalar her zaman görünür (yatay kaydırılabilir şerit) */}
+      <nav className="lp-nav__chips" aria-label={t('nav.shortcuts')}>
+        <div className="lp-wrap lp-nav__chips-row">
+          {CHIPS.map((n) => (
+            <a
+              key={n.key}
+              href={n.to}
+              onClick={go(n.to)}
+              className={isActive(n.to) ? 'is-active' : ''}
+              aria-current={isActive(n.to) ? 'page' : undefined}
+            >
+              {n.icon} {t(`nav.${n.key}`)}
+            </a>
+          ))}
+        </div>
+      </nav>
       <nav className="lp-nav__drawer" aria-label={t('nav.menu')}>
-        {NAV.map((n, i) => (
+        {DRAWER.map((n, i) => (
           <a key={n.key} href={n.to} onClick={go(n.to)} style={{ '--i': i }}>
             {t(`nav.${n.key}`)} <ArrowRightOutlined />
           </a>
@@ -403,7 +442,10 @@ function Footer() {
           <strong>{t('footer.pages')}</strong>
           <Link to="/mesajlasma">{t('nav.messaging')}</Link>
           <Link to="/isletmeler">{t('nav.business')}</Link>
+          <Link to="/hakkimizda">{t('nav.about')}</Link>
+          <Link to="/iletisim">{t('nav.contact')}</Link>
           <Link to="/terms">{t('footer.terms')}</Link>
+          <Link to="/terms#kvkk">{t('footer.privacy')}</Link>
         </div>
         <div>
           <strong>{t('footer.account')}</strong>

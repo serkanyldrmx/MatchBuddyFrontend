@@ -7,35 +7,40 @@ import { authApi } from '../../api/auth';
 import { apiErrorMessage } from '../../utils/format';
 import { homePathFor, roleOf, ROLE } from '../../utils/roles';
 import { takeReturnTo } from '../../utils/returnTo';
+import { clearPendingInvite, readPendingInvite } from '../Invite/pendingInvite';
 
 /**
  * Giriş yanıtı (AuthLoginResponse) sonrası ortak akış — kullanıcı adı/şifre, Google ve Facebook için aynı:
  *  1) oturumu sakla
  *  2) güncel koşullar kabul edilmemişse (consentRequired) onay penceresi
  *  3) sosyal girişle yeni açılan ve profili eksik oyuncu → profil düzenleme, diğerleri → ana sayfa
+ * Kayıt (SavePlayer) da aynı yanıtı döndürür ve buradan geçer: finish(data, { successMessage }).
  */
 export default function useLoginFlow() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [pending, setPending] = useState(null); // onay bekleyen giriş yanıtı
   const [accepted, setAccepted] = useState(false);
+  const [noticeRead, setNoticeRead] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const go = useCallback((data) => {
+  const go = useCallback((data, successMessage) => {
     const player = data.player;
-    message.success(t('auth:login.success'));
+    message.success(successMessage || t('auth:login.success'));
     if (data.isNew && data.profileIncomplete && roleOf(player) === ROLE.PLAYER) {
       message.info(t('auth:social.completeProfile'));
       navigate('/userUpdate', { replace: true });
       return;
     }
-    // Davet linkinden gelindiyse giriş sonrası davete dön (orada otomatik katılınır)
-    const pendingInvite = localStorage.getItem('mb.pendingInvite');
+    // Davet linkinden gelindiyse (son 24 saat) giriş sonrası davete dön (orada otomatik katılınır).
+    // Oyuncu olmayan hesaplar davete katılamaz: saklı kod silinir.
+    const pendingInvite = readPendingInvite();
     if (pendingInvite && roleOf(player) === ROLE.PLAYER) {
-      navigate(`/davet/${pendingInvite}`, { replace: true });
+      navigate(`/davet/${encodeURIComponent(pendingInvite)}`, { replace: true });
       return;
     }
+    if (pendingInvite) clearPendingInvite();
     // Bildirimden / linkten gelindiyse o sayfaya dön (yalnızca oyuncu sayfaları)
     const back = takeReturnTo();
     if (back && roleOf(player) === ROLE.PLAYER && !back.startsWith('/adminPanel') && !back.startsWith('/venue/')) {
@@ -45,7 +50,7 @@ export default function useLoginFlow() {
     navigate(homePathFor(player), { replace: true });
   }, [navigate, t]);
 
-  const finish = useCallback((data) => {
+  const finish = useCallback((data, { successMessage } = {}) => {
     if (!data || !data.token || !data.player) {
       message.error(t('auth:login.failed'));
       return;
@@ -53,11 +58,12 @@ export default function useLoginFlow() {
     saveSession(data);
     if (data.consentRequired) {
       setAccepted(false);
+      setNoticeRead(false);
       setMarketing(false);
-      setPending(data);
+      setPending({ ...data, successMessage });
       return;
     }
-    go(data);
+    go(data, successMessage);
   }, [go, t]);
 
   const accept = async () => {
@@ -67,7 +73,7 @@ export default function useLoginFlow() {
       const data = { ...pending, player: res.player || pending.player, consentRequired: false };
       saveSession(data);
       setPending(null);
-      go(data);
+      go(data, pending.successMessage);
     } catch (err) {
       message.error(apiErrorMessage(err));
     } finally {
@@ -83,13 +89,18 @@ export default function useLoginFlow() {
       cancelButtonProps={{ style: { display: 'none' } }}
       closable={false}
       maskClosable={false}
-      okButtonProps={{ disabled: !accepted, loading: saving }}
+      okButtonProps={{ disabled: !accepted || !noticeRead, loading: saving }}
       onOk={accept}
     >
       <p>{t('auth:terms.modalText')}</p>
       <Checkbox checked={accepted} onChange={(e) => setAccepted(e.target.checked)}>
         <Trans i18nKey="auth:terms.accept" components={{ a: <Link to="/terms" target="_blank" rel="noopener" /> }} />
       </Checkbox>
+      <div style={{ marginTop: 8 }}>
+        <Checkbox checked={noticeRead} onChange={(e) => setNoticeRead(e.target.checked)}>
+          <Trans i18nKey="auth:terms.notice" components={{ a: <Link to="/terms#kvkk" target="_blank" rel="noopener" /> }} />
+        </Checkbox>
+      </div>
       <div style={{ marginTop: 8 }}>
         <Checkbox checked={marketing} onChange={(e) => setMarketing(e.target.checked)}>
           {t('auth:terms.marketing')}
