@@ -1,82 +1,78 @@
 {
-  "copyright": "© 2024 MatcBuddy. Tüm hakları saklıdır.",
   "about": {
-    "title": "Hakkında",
-    "subtitle": "MatcBuddy ve ekibi hakkında",
-    "tagline": "Halı saha arkadaşını bul, eğlenceye katıl!",
+    "docTitle": "Hakkımızda · MatcBuddy",
+    "eyebrow": "Hakkımızda",
+    "title": "Halı sahayı <em>kolaylaştırıyoruz</em>",
+    "lead": "MatcBuddy; maç kurmayı, kadroyu tamamlamayı ve sahayı ayırtmayı tek yerde toplayan bir halı saha platformu. WhatsApp grubunda kaybolan “kim geliyor?” sorusunu çözmek için yola çıktık.",
     "whoWeAre": {
-      "title": "Biz Kimiz?",
-      "text": "MatcBuddy, halı saha maçı yapmak isteyen ancak takım arkadaşlarını bulmakta zorlanan kişiler için oluşturulmuş bir sosyal platformdur. Amacımız, insanların hem spor yapmasını hem de sosyalleşmesini desteklemektir."
+      "title": "Biz kimiz?",
+      "text": "MatcBuddy, halı saha maçı yapmak isteyen ama takım arkadaşı bulmakta, kadroyu tamamlamakta ya da saha ayarlamakta zorlananlar için geliştirildi. Oyunculara ücretsizdir."
     },
     "mission": {
-      "title": "Misyonumuz",
-      "text": "Takım ruhunu desteklemek, spor yapmayı teşvik etmek ve insanları bir araya getirerek unutulmaz anılar yaratmak. Halı saha maçlarını daha eğlenceli ve erişilebilir hale getiriyoruz."
+      "title": "Neyi amaçlıyoruz?",
+      "text": "Maçların son dakika iptalleriyle bozulmaması, eksik kadroların hızla tamamlanması ve tesislerin boş saatlerini doldurabilmesi. Güvenilirlik puanı, yedek listesi ve dengeli takım kurma bu yüzden var."
+    },
+    "now": {
+      "title": "Şu an neredeyiz?",
+      "text": "MatcBuddy yeni yayına çıktı. İlk oyuncularımız ve ilk anlaşmalı tesislerimizle birlikte büyüyoruz; yakınında henüz anlaşmalı tesis yoksa da maçını kurup kadronu toplayabilirsin. Geri bildirimlerin uygulamayı doğrudan şekillendiriyor."
     },
     "team": {
-      "title": "Ekibimiz",
-      "otherMember": "Diğer Üye",
-      "roles": {
-        "founder": "Kurucu & Geliştirici, UI/UX Tasarımcı, Backend Geliştirici",
-        "frontend": "Frontend Geliştirici"
-      }
-    },
-    "stats": {
-      "title": "İstatistikler",
-      "users": "Kayıtlı Kullanıcı",
-      "matches": "Organize Edilen Maç",
-      "teams": "Takım"
+      "title": "Ekip",
+      "founderRole": "Kurucu · ürün, tasarım ve geliştirme"
     },
     "contact": {
-      "title": "Bize Ulaşın",
-      "address": "Coşandere Cd. No:3 Bosna Hersek, 42250 Selçuklu/Konya",
-      "followUs": "İlişkin güncel haberler için bizi sosyal medya hesaplarımızdan takip edin."
-    }
-  },
-  "aboutPage": {
-    "title": "Hakkımızda",
-    "subtitle": "MatcBuddy, spor severlerin halı saha rezervasyonlarını kolaylaştırmak ve ekipler arasında iletişim kurmalarını sağlamak için tasarlanmış bir platformdur.",
-    "purposeTitle": "Amacımız",
-    "purposeText": "Sporun birleştirici gücüne inanıyoruz. Kullanıcılarımızın daha kolay maç organize edebilmeleri, ekiplerini oluşturabilmeleri ve eğlenceli bir deneyim yaşamaları için buradayız.",
-    "advantagesTitle": "Avantajlarımız",
-    "advantages": {
-      "booking": "Kolay rezervasyon yönetimi",
-      "communication": "Ekipler arasında hızlı iletişim",
-      "reliable": "Güvenilir saha bilgisi ve fiyatlandırma"
+      "title": "Bize ulaşın",
+      "text": "Soru, öneri, hata bildirimi ya da iş birliği için iletişim sayfasından yazabilirsin.",
+      "cta": "İletişim sayfası",
+      "follow": "Bizi takip et"
     },
-    "features": {
-      "fastBooking": {
-        "title": "Hızlı Rezervasyon",
-        "text": "Halı saha rezervasyonlarınızı birkaç tıkla yapabilirsiniz."
-      },
-      "teamManagement": {
-        "title": "Takım Yönetimi",
-        "text": "Takım arkadaşlarınızı kolayca ekleyin ve organize olun."
-      },
-      "reliableInfo": {
-        "title": "Güvenilir Bilgi",
-        "text": "Halı saha bilgilerine ve kullanıcı yorumlarına anında erişin."
-      }
-    },
-    "otherSites": "Diğer Maç Siteleri"
+    "ctaTitle": "Sahada <em>görüşelim</em>",
+    "ctaText": "Ücretsiz üye ol, ilk maçını kur ya da bir maça katıl.",
+    "ctaPrimary": "Ücretsiz üye ol"
   },
   "contact": {
-    "title": "Bizimle İletişime Geçin",
-    "subtitle": "Sorularınız, önerileriniz ve görüşleriniz bizim için çok değerlidir.",
-    "infoTitle": "İletişim Bilgilerimiz",
-    "address": "Adres",
-    "addressValue": "Malazgirt, Türkiye",
-    "phone": "Telefon",
-    "email": "E-posta",
-    "formTitle": "Bize Ulaşın",
+    "docTitle": "İletişim · MatcBuddy",
+    "eyebrow": "İletişim",
+    "title": "Bize <em>yazın</em>",
+    "lead": "Soru, öneri, hata bildirimi, iş birliği ya da KVKK başvurusu — formu doldurun, en kısa sürede e-posta ile dönelim.",
+    "formTitle": "Mesaj gönderin",
     "name": "Adınız",
-    "nameRequired": "Adınızı girin",
-    "namePlaceholder": "Adınızı girin",
-    "emailRequired": "E-posta adresinizi girin",
-    "emailInvalid": "Geçerli bir e-posta adresi girin",
-    "emailPlaceholder": "E-posta adresinizi girin",
+    "namePlaceholder": "Adınız soyadınız",
+    "nameRequired": "Adınızı girin.",
+    "email": "E-posta",
+    "emailPlaceholder": "ornek@eposta.com",
+    "emailRequired": "E-posta adresinizi girin.",
+    "emailInvalid": "Geçerli bir e-posta adresi girin.",
+    "subject": "Konu",
+    "subjectPlaceholder": "Kısaca konu",
+    "subjectRequired": "Konuyu yazın.",
+    "topics": {
+      "question": "Soru",
+      "bug": "Hata bildirimi",
+      "venue": "Tesis / iş birliği",
+      "kvkk": "KVKK başvurusu"
+    },
+    "topicsLabel": "Hızlı konu seç",
     "message": "Mesajınız",
-    "messageRequired": "Mesajınızı yazın",
-    "messagePlaceholder": "Mesajınızı yazın",
-    "submitted": "Mesajınız not alındı. Teşekkür ederiz!"
+    "messagePlaceholder": "Mesajınızı yazın…",
+    "messageRequired": "Mesajınızı yazın.",
+    "messageMin": "Mesaj en az {{count}} karakter olmalı.",
+    "counter": "{{count}} / {{max}}",
+    "submit": "Gönder",
+    "sending": "Gönderiliyor…",
+    "privacy": "Gönderdiğiniz bilgiler yalnızca mesajınızı yanıtlamak için kullanılır. Ayrıntılar: <a>aydınlatma metni</a>.",
+    "successTitle": "Mesajınız <em>ulaştı</em>",
+    "successText": "Teşekkürler! En kısa sürede {{email}} adresine yanıt vereceğiz.",
+    "again": "Yeni mesaj yaz",
+    "errorTitle": "Mesaj gönderilemedi",
+    "errorText": "Formu tekrar deneyebilir ya da doğrudan e-posta gönderebilirsiniz.",
+    "mailtoTitle": "Doğrudan e-posta",
+    "mailtoText": "Form çalışmazsa e-posta uygulamanızdan yazın:",
+    "mailtoButton": "E-posta ile yaz",
+    "replyTitle": "Ne zaman döneriz?",
+    "replyText": "Genellikle 1–2 iş günü içinde. KVKK başvuruları en geç 30 gün içinde ücretsiz yanıtlanır.",
+    "bizTitle": "Tesis sahibi misiniz?",
+    "bizText": "Tesisinizi eklemek için işletme başvuru formunu kullanın; sizi arayalım.",
+    "bizCta": "İşletme başvurusu"
   }
 }

@@ -635,6 +635,17 @@
   line-height: 1.6;
 }
 
+.mb-legal ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  color: var(--mb-text-2);
+  line-height: 1.6;
+}
+
+.mb-legal li { margin-bottom: 4px; }
+
+.mb-legal section { scroll-margin-top: 16px; }
+
 /* Kart üstündeki marka: tanıtım sitesine bağlantı */
 .mb-auth__home {
   display: inline-block;

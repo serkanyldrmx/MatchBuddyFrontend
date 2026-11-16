@@ -750,7 +750,7 @@ function Deal() {
         <div className={`lp-deal__stage is-${phase}`} aria-hidden="true">
           <span className="lp-deal__wave" />
           <span className="lp-deal__wave is-2" />
-          <Phone className="lp-deal__phone">
+          <Phone className="lp-deal__phone" time="14:12" statusBar="clear">
             <div className="lp-lock">
               <span className="lp-lock__date">Perşembe, 13 Kasım</span>
               <span className="lp-lock__time">14:12</span>

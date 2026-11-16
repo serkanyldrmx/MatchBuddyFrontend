@@ -12,7 +12,10 @@
     "business": "İşletmeler",
     "openApp": "Uygulamaya git",
     "closeMenu": "Menüyü kapat",
-    "apply": "Başvur"
+    "apply": "Başvur",
+    "about": "Hakkımızda",
+    "contact": "İletişim",
+    "shortcuts": "Sayfalar"
   },
   "hero": {
     "eyebrow": "Halı saha maçın artık tek uygulamada",
@@ -60,13 +63,15 @@
       "value": 24,
       "prefix": "",
       "suffix": " sa",
-      "label": "öncesine kadar cezasız iptal"
+      "label": "öncesine kadar cezasız iptal",
+      "param": "reliability.lateCancelHours"
     },
     {
       "value": 2,
       "prefix": "+",
       "suffix": "",
-      "label": "her oynanan maçta güven puanı"
+      "label": "her oynanan maçta güven puanı",
+      "param": "reliability.attendBonus"
     },
     {
       "value": 1,
@@ -232,14 +237,14 @@
     },
     "events": {
       "attend": "Maça geldi",
-      "late": "24 saatten az kala iptal",
-      "veryLate": "3 saatten az kala iptal",
+      "late": "{{hours}} saatten az kala iptal",
+      "veryLate": "{{hours}} saatten az kala iptal",
       "noShow": "Gelmedi",
       "excuse": "Mazeret kabul edildi",
       "reset": "Baştan başla"
     },
     "logEmpty": "Henüz olay yok. Bir düğmeye bas.",
-    "rule": "24 saatten önce iptal cezasızdır. Kurucular en düşük puan sınırı koyabilir; yeni oyuncular ilk 3 maçta bu sınıra takılmaz."
+    "rule": "{{hours}} saatten önce iptal cezasızdır. Kurucular en düşük puan sınırı koyabilir; yeni oyuncular ilk {{matches}} maçta bu sınıra takılmaz."
   },
   "compare": {
     "eyebrow": "Karşılaştırma",
@@ -372,7 +377,7 @@
       },
       {
         "q": "Yeni oyuncular puan sınırı olan maçlara katılabilir mi?",
-        "a": "Evet. İlk 3 maçı tamamlayana kadar yeni oyuncular puan sınırına takılmaz; davetle gelenler de takılmaz."
+        "a": "Evet. İlk {{matches}} maçı tamamlayana kadar yeni oyuncular puan sınırına takılmaz; davetle gelenler de takılmaz."
       },
       {
         "q": "Arkadaşım uygulamayı kullanmıyorsa?",
@@ -406,7 +411,8 @@
     "forgot": "Şifremi unuttum",
     "rights": "Tüm hakları saklıdır.",
     "top": "Başa dön",
-    "pages": "Sayfalar"
+    "pages": "Sayfalar",
+    "privacy": "KVKK aydınlatma metni"
   },
   "pages": {
     "eyebrow": "Daha fazlası",

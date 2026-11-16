@@ -14,6 +14,7 @@ import {
 } from '@ant-design/icons';
 import { PEOPLE } from './LandingMocks';
 import { formatTRY, useCountUp, useInView } from './landingHooks';
+import { usePublicParams } from '../../api/parameters';
 
 /* =========================================================
    1) Diziliş oyun alanı — sürükle-bırak + diziliş + denge
@@ -316,20 +317,30 @@ export function SplitCalculator() {
 
 /* =========================================================
    3) Güvenilirlik puanı — docs/reliability-api.md kuralları
+   Puanlar ve saatler yönetici parametrelerinden (reliability.*) okunur; yüklenemezse katalog varsayılanları.
    ========================================================= */
 const REL_EVENTS = [
-  { key: 'attend', delta: 2, icon: <CheckOutlined />, tone: 'good' },
-  { key: 'late', delta: -5, icon: <ClockCircleOutlined />, tone: 'warn' },
-  { key: 'veryLate', delta: -10, icon: <FieldTimeOutlined />, tone: 'warn' },
-  { key: 'noShow', delta: -20, icon: <UserDeleteOutlined />, tone: 'bad' },
+  { key: 'attend', param: 'reliability.attendBonus', sign: 1, icon: <CheckOutlined />, tone: 'good' },
+  { key: 'late', param: 'reliability.lateCancelPenalty', sign: -1, hoursParam: 'reliability.lateCancelHours', icon: <ClockCircleOutlined />, tone: 'warn' },
+  { key: 'veryLate', param: 'reliability.veryLateCancelPenalty', sign: -1, hoursParam: 'reliability.veryLateCancelHours', icon: <FieldTimeOutlined />, tone: 'warn' },
+  { key: 'noShow', param: 'reliability.noShowPenalty', sign: -1, icon: <UserDeleteOutlined />, tone: 'bad' },
 ];
 
 const clamp = (v) => Math.max(0, Math.min(100, v));
-const levelOf = (s) => (s >= 90 ? 'good' : s >= 70 ? 'medium' : 'risky');
+const num = (v, fb) => (Number.isFinite(Number(v)) ? Number(v) : fb);
 
 export function ReliabilityDemo() {
   const { t } = useTranslation('landing');
+  const params = usePublicParams();
   const [log, setLog] = useState([]);
+  const good = num(params.get('reliability.levelGood'), 90);
+  const medium = num(params.get('reliability.levelMedium'), 70);
+  const levelOf = (s) => (s >= good ? 'good' : s >= medium ? 'medium' : 'risky');
+  const events = REL_EVENTS.map((ev) => ({
+    ...ev,
+    delta: ev.sign * Math.abs(num(params.get(ev.param), 0)),
+    hours: ev.hoursParam ? num(params.get(ev.hoursParam), 0) : undefined,
+  }));
 
   const score = clamp(100 + log.filter((e) => !e.reversed).reduce((s, e) => s + e.applied, 0));
   const shown = useCountUp(score, true, 450);
@@ -365,18 +376,18 @@ export function ReliabilityDemo() {
         </div>
         <div className="lp-gauge__scale" aria-hidden="true">
           <span>0</span>
-          <span>70</span>
-          <span>90</span>
+          <span>{medium}</span>
+          <span>{good}</span>
           <span>100</span>
         </div>
       </div>
 
       <div className="lp-rel__side">
         <div className="lp-rel__btns">
-          {REL_EVENTS.map((ev) => (
+          {events.map((ev) => (
             <button key={ev.key} type="button" className={`lp-ev is-${ev.tone}`} onClick={() => add(ev)}>
               {ev.icon}
-              <span>{t(`rel.events.${ev.key}`)}</span>
+              <span>{t(`rel.events.${ev.key}`, { hours: ev.hours })}</span>
               <b>{ev.delta > 0 ? `+${ev.delta}` : ev.delta}</b>
             </button>
           ))}
@@ -394,12 +405,17 @@ export function ReliabilityDemo() {
           {log.length === 0 && <li className="is-empty">{t('rel.logEmpty')}</li>}
           {log.map((e) => (
             <li key={e.id} className={`is-${e.tone} ${e.reversed ? 'is-reversed' : ''}`}>
-              <span>{t(`rel.events.${e.key}`)}</span>
+              <span>{t(`rel.events.${e.key}`, { hours: events.find((ev) => ev.key === e.key)?.hours })}</span>
               <b>{e.applied > 0 ? `+${e.applied}` : e.applied}</b>
             </li>
           ))}
         </ul>
-        <p className="lp-rel__rule">{t('rel.rule')}</p>
+        <p className="lp-rel__rule">
+          {t('rel.rule', {
+            hours: num(params.get('reliability.lateCancelHours'), 24),
+            matches: num(params.get('reliability.newPlayerMatchCount'), 3),
+          })}
+        </p>
       </div>
     </div>
   );

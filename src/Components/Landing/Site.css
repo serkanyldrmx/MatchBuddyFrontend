@@ -416,3 +416,60 @@
   .lp-grain { animation: none; }
   .lp-aura { display: none; }
 }
+
+/* ---------- Telefon / tablet: kısa yol şeridi (menü açılmadan sayfalar görünür) ---------- */
+.lp-nav__chips { display: none; }
+
+@media (max-width: 960px) {
+  .lp-nav__chips { display: block; padding-bottom: 10px; }
+  .lp-nav.is-open .lp-nav__chips { display: none; }
+  .lp-nav__chips-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    /* sağ kenarda solma: devamı olduğu anlaşılsın */
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .lp-nav__chips-row::-webkit-scrollbar { display: none; }
+  .lp-nav__chips-row a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--muted);
+    border: 1px solid var(--line-2);
+    background: rgba(10, 15, 23, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .lp-nav__chips-row a .anticon { font-size: 13px; color: var(--lime); }
+  .lp-nav__chips-row a:last-child { margin-right: 24px; }
+  .lp-nav__chips-row a.is-active {
+    color: var(--ink);
+    background: var(--lime);
+    border-color: transparent;
+  }
+  .lp-nav__chips-row a.is-active .anticon { color: inherit; }
+
+  /* Başlık şerit kadar uzadı: sayfa başları ve bölüm kaydırmaları altında kalmasın */
+  .lp-hero { padding-top: 150px; }
+  .lp-subhero { padding-top: 160px; }
+  .lp-section { scroll-margin-top: 124px; }
+}
+
+@media (max-width: 640px) {
+  .lp-hero { padding-top: 132px; }
+  .lp-subhero { padding-top: 140px; }
+  .lp-section { scroll-margin-top: 116px; }
+}

@@ -528,80 +528,258 @@
   61% { transform: none; opacity: 0; }
 }
 
-/* ---------- Telefon çerçevesi ---------- */
+/* ---------- Telefon çerçevesi ----------
+   Tanıtım kitindeki cihazla aynı: .lp-phone genişliği belirler (sorgu kabı), içteki ölçüler cqi ile ölçeklenir. */
 .lp-phone {
+  container-type: inline-size;
   position: relative;
+  flex: none;
   width: 290px;
-  aspect-ratio: 9 / 19;
-  padding: 10px;
-  border-radius: 46px;
-  background: linear-gradient(150deg, #2a3546, #0c121b 55%, #1a2230);
-  box-shadow:
-    0 50px 100px rgba(0, 0, 0, 0.6),
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.1),
-    0 0 0 1px rgba(0, 0, 0, 0.6);
+  max-width: 100%;
 }
 
 .lp-phone.is-small { width: 236px; }
 
-.lp-phone__notch {
-  position: absolute;
-  top: 18px;
-  left: 50%;
-  width: 88px;
-  height: 24px;
-  border-radius: 999px;
-  background: #000;
-  transform: translateX(-50%);
-  z-index: 5;
+.lp-phone__frame {
+  position: relative;
+  border-radius: 15cqi;
+  padding: 3.6cqi;
+  background: linear-gradient(150deg, #36423d 0%, #121816 38%, #0a0e0d 62%, #2b3532 100%);
+  box-shadow:
+    inset 0 0 0 0.6cqi #4a5751,
+    inset 0 0 0 1.5cqi #050707,
+    0 8cqi 18cqi rgba(0, 0, 0, 0.5),
+    0 2cqi 5cqi rgba(0, 0, 0, 0.35);
 }
+
+/* Yan tuşlar: sağda güç, solda ses */
+.lp-phone__frame::after,
+.lp-phone__frame::before {
+  content: '';
+  position: absolute;
+  width: 1.1cqi;
+  border-radius: 0 1cqi 1cqi 0;
+  background: #3a4641;
+}
+.lp-phone__frame::after { right: -0.8cqi; top: 26cqi; height: 17cqi; }
+.lp-phone__frame::before { left: -0.8cqi; top: 22cqi; height: 11cqi; border-radius: 1cqi 0 0 1cqi; box-shadow: 0 14cqi 0 #3a4641; }
 
 .lp-phone__screen {
   position: relative;
-  height: 100%;
-  border-radius: 37px;
+  aspect-ratio: 100 / 225;
+  border-radius: 11.5cqi;
   overflow: hidden;
-  background:
-    radial-gradient(90% 40% at 50% 0%, rgba(var(--lime-rgb), 0.09), transparent 70%),
-    #070b12;
+  isolation: isolate;
+  background: #070b12;
 }
 
-/* ---------- Maket ekranlar ---------- */
+/* Kamera adası (hap) */
+.lp-phone__screen::after {
+  content: '';
+  position: absolute;
+  top: 1.8cqi;
+  left: 50%;
+  width: 26cqi;
+  height: 6.4cqi;
+  border-radius: 999px;
+  background: #000;
+  transform: translateX(-50%);
+  z-index: 7;
+}
+
+/* Durum çubuğu (saat · sinyal · pil) */
+.lp-sb {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 6;
+  height: 9cqi;
+  padding: 0 7cqi;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 3.6cqi/1 'Inter', sans-serif;
+  color: #f4f8ec;
+  background: #070b12;
+}
+.lp-sb.is-clear { background: transparent; }
+.lp-sb__icons { display: flex; align-items: center; gap: 1.4cqi; }
+.lp-sb__signal { display: flex; align-items: flex-end; gap: 0.5cqi; height: 2.8cqi; }
+.lp-sb__signal i { width: 0.8cqi; border-radius: 0.3cqi; background: currentColor; }
+.lp-sb__signal i:nth-child(1) { height: 30%; }
+.lp-sb__signal i:nth-child(2) { height: 55%; }
+.lp-sb__signal i:nth-child(3) { height: 80%; }
+.lp-sb__signal i:nth-child(4) { height: 100%; }
+.lp-sb__battery {
+  position: relative;
+  width: 5.4cqi;
+  height: 2.8cqi;
+  border-radius: 0.8cqi;
+  border: 0.35cqi solid rgba(244, 248, 236, 0.55);
+  background: linear-gradient(90deg, currentColor 0 72%, transparent 72%) content-box;
+  padding: 0.35cqi;
+}
+.lp-sb__battery::after {
+  content: '';
+  position: absolute;
+  right: -1cqi;
+  top: 50%;
+  width: 0.5cqi;
+  height: 1.2cqi;
+  border-radius: 0 0.3cqi 0.3cqi 0;
+  background: rgba(244, 248, 236, 0.55);
+  transform: translateY(-50%);
+}
+
+/* ---------- Maket ekranlar (uygulamanın koyu teması) ---------- */
 .lp-scr {
+  --m-card: #0f1521;
+  --m-line: rgba(148, 163, 184, 0.14);
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 44px 14px 12px;
+  gap: 9px;
+  padding: calc(9cqi + 8px) 12px 12px;
   font-size: 11px;
   overflow: hidden;
+  background:
+    radial-gradient(90% 34% at 50% 0%, rgba(var(--lime-rgb), 0.06), transparent 70%),
+    #070b12;
 }
+.lp-scr.has-tabs { padding-bottom: 0; }
 
-.lp-sb {
-  position: absolute;
-  top: 16px;
-  left: 26px;
-  right: 24px;
+/* Üst çubuk: ☰ · logo · gelen kutusu · zil · profil */
+.lp-appbar {
   display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 700;
+  align-items: center;
+  gap: 5px;
+  margin: -4px -12px 0;
+  padding: 0 12px 8px;
+  border-bottom: 1px solid var(--m-line);
+}
+.lp-appbar__btn {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text);
+  background: #111826;
+  border: 1px solid var(--m-line);
+}
+.lp-appbar__btn.has-badge::after {
+  content: attr(data-badge);
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 14px;
+  height: 12px;
+  padding: 0 3px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 12px;
+  text-align: center;
+  color: #fff;
+  background: #e5484d;
+}
+.lp-appbar__logo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; }
+.lp-appbar__logo img { width: 24px; height: 24px; border-radius: 7px; }
+.lp-appbar__logo b {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 14px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.lp-appbar__logo em { color: var(--lime); }
+.lp-appbar .lp-av { border-width: 1.5px; }
+/* Dar maketlerde (telefon ekranında küçük çizilen) gelen kutusu düğmesi gizlenir: logo sığsın */
+@container (max-width: 250px) {
+  .lp-appbar__btn.is-inbox { display: none; }
 }
 
-.lp-sb__icons { display: flex; gap: 3px; align-items: flex-end; }
-.lp-sb__icons i { width: 4px; background: var(--text); border-radius: 1px; }
-.lp-sb__icons i:nth-child(1) { height: 5px; }
-.lp-sb__icons i:nth-child(2) { height: 7px; }
-.lp-sb__icons i:nth-child(3) { height: 9px; }
+/* Alt sayfa başlığı: ← Geri */
+.lp-backbar { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.lp-backbar__right { margin-left: auto; }
 
-.lp-scr__hello small { display: block; color: var(--dim); }
-.lp-scr__hello strong { font-family: var(--display); font-size: 20px; text-transform: uppercase; }
+/* Bölüm etiketi: limon, aralıklı büyük harf */
+.lp-kicker {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+/* Karşılama kartı (yeşil degrade, saha çizgisi) */
+.lp-hcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 16px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.05) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(170deg, #15361f 0%, #0d2216 45%, #0a1810 100%);
+  border: 1px solid rgba(var(--lime-rgb), 0.3);
+  box-shadow: 0 0 24px rgba(var(--lime-rgb), 0.08);
+}
+.lp-mlive {
+  white-space: nowrap;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--m-line);
+}
+.lp-mlive i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 6px var(--lime); }
+.lp-hcard__title {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.lp-hcard__title em { color: var(--lime); }
+.lp-hcard__text { color: var(--muted); font-size: 10px; line-height: 1.4; }
+
+/* Uygulama düğmeleri: yuvarlatılmış dikdörtgen */
+.lp-mbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 11px;
+  border: 1px solid var(--line-2);
+  background: rgba(0, 0, 0, 0.25);
+}
+.lp-mbtn.is-primary {
+  color: var(--ink);
+  background: var(--lime);
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(var(--lime-rgb), 0.28);
+}
 
 .lp-scr__sec {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 1.2px;
+  letter-spacing: 1.3px;
   text-transform: uppercase;
   color: var(--dim);
   margin-top: 2px;
@@ -621,6 +799,8 @@
 
 .lp-pill.is-lime { color: var(--ink); background: var(--lime); border-color: transparent; }
 .lp-pill.is-gold { color: #1a1203; background: var(--gold); border-color: transparent; }
+.lp-pill.is-green { color: var(--green); background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.3); }
+.lp-scr .lp-pill { font-size: 9px; letter-spacing: 0.4px; text-transform: uppercase; }
 
 .lp-av {
   flex-shrink: 0;
@@ -641,30 +821,46 @@
 .lp-stack .lp-av:first-child { margin-left: 0; }
 
 .lp-next {
-  padding: 12px;
-  border-radius: 18px;
-  background: linear-gradient(160deg, rgba(var(--lime-rgb), 0.16), rgba(15, 22, 33, 0.9) 55%);
-  border: 1px solid rgba(var(--lime-rgb), 0.28);
+  margin-top: 3px;
+  padding: 11px;
+  border-radius: 14px;
+  background: rgba(7, 11, 18, 0.82);
+  border: 1px solid var(--m-line, var(--line));
 }
 
-.lp-next__top { display: flex; justify-content: space-between; margin-bottom: 8px; }
-.lp-next__title { display: block; font-family: var(--display); font-size: 19px; text-transform: uppercase; }
-.lp-next small { color: var(--muted); }
+.lp-next__title {
+  display: block;
+  margin: 3px 0 2px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.lp-next small { color: var(--muted); font-size: 10px; }
 
-.lp-count { display: flex; gap: 6px; margin: 10px 0; }
+.lp-count { display: flex; gap: 5px; margin: 9px 0; }
 .lp-count span {
   flex: 1;
-  padding: 6px 0;
-  border-radius: 10px;
+  padding: 5px 0 4px;
+  border-radius: 9px;
   text-align: center;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--line);
+  background: #111826;
+  border: 1px solid var(--m-line, var(--line));
 }
-.lp-count b { display: block; font-family: var(--display); font-size: 22px; line-height: 1; }
-.lp-count i { font-style: normal; font-size: 9px; color: var(--dim); text-transform: uppercase; }
+.lp-count b { display: block; font-family: var(--display); font-size: 19px; line-height: 1; }
+.lp-count i { font-style: normal; font-size: 8px; letter-spacing: 1px; color: var(--dim); text-transform: uppercase; }
 
-.lp-next__foot { display: flex; justify-content: space-between; align-items: center; }
-.lp-next__fill { font-weight: 800; color: var(--lime); }
+.lp-next__foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.lp-next__go { white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 10.5px; color: var(--lime); }
+
+.lp-fill { display: inline-flex; align-items: center; gap: 6px; }
+.lp-fill .lp-ring { width: 28px; height: 28px; }
+.lp-fill .lp-ring circle { stroke-width: 4; }
+.lp-fill .lp-ring .is-fill { animation: none; }
+.lp-fill b { display: block; font-family: var(--display); font-size: 15px; line-height: 1; }
+.lp-fill small { display: block; font-size: 8px !important; letter-spacing: 1px; text-transform: uppercase; color: var(--dim) !important; }
 
 .lp-row {
   display: flex;
@@ -693,7 +889,7 @@
 
 .lp-row__btn {
   padding: 5px 9px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-weight: 800;
   font-size: 10px;
   color: var(--ink);
@@ -701,40 +897,48 @@
 }
 
 .lp-tabbar {
-  margin-top: auto;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 8px 4px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--line);
-  font-size: 16px;
+  margin: auto -12px 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  padding: 6px 4px 9px;
+  border-top: 1px solid var(--m-line, var(--line));
+  background: rgba(8, 12, 19, 0.96);
   color: var(--dim);
 }
-
+.lp-tabbar > span { display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.lp-tabbar i { font-style: normal; font-size: 15px; line-height: 1; }
+.lp-tabbar small { font-size: 8px; font-weight: 700; white-space: nowrap; }
 .lp-tabbar .is-active { color: var(--lime); }
-.lp-tabbar .is-add {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
+.lp-tabbar .is-add i {
   display: grid;
   place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -20px;
+  border-radius: 50%;
+  font-size: 17px;
   color: var(--ink);
   background: var(--lime);
+  box-shadow: 0 0 0 4px #070b12, 0 6px 18px rgba(var(--lime-rgb), 0.45);
 }
+.lp-tabbar .is-add small { color: var(--text); }
 
 .lp-venue__img {
   height: 92px;
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 8px;
   margin-bottom: 8px;
   background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 12%, transparent 12% 24%),
-    linear-gradient(160deg, #1e6b39, #0f3d22);
-  border: 1px solid rgba(34, 197, 94, 0.35);
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.9) 0 1.5px, rgba(190, 220, 255, 0.35) 3px, transparent 12px),
+    radial-gradient(circle at 82% 26%, rgba(255, 255, 255, 0.9) 0 1.5px, rgba(190, 220, 255, 0.35) 3px, transparent 12px),
+    linear-gradient(180deg, transparent 55%, rgba(255, 255, 255, 0.35) 55.5%, transparent 56.5%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 12%, transparent 12% 24%),
+    linear-gradient(180deg, #24123d 0%, #2a1a4a 48%, #1f7a35 49%, #16632a 100%);
+  border: 1px solid var(--m-line, var(--line));
 }
-.lp-venue strong { display: block; font-family: var(--display); font-size: 19px; text-transform: uppercase; }
+.lp-venue .lp-kicker { margin-bottom: 2px; }
+.lp-venue strong { display: block; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 19px; line-height: 1; text-transform: uppercase; }
 .lp-venue small { color: var(--muted); }
 
 .lp-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -763,8 +967,12 @@
 
 .lp-cta {
   margin-top: auto;
-  padding: 12px;
-  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px;
+  border-radius: 11px;
   text-align: center;
   font-weight: 800;
   font-size: 12px;
@@ -812,7 +1020,7 @@
   box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.06);
   margin-bottom: 10px;
 }
-.lp-approve strong { display: block; font-family: var(--display); font-size: 22px; text-transform: uppercase; }
+.lp-approve strong { display: block; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 22px; text-transform: uppercase; }
 .lp-approve small { color: var(--muted); }
 
 .lp-card {
@@ -849,7 +1057,7 @@
 }
 
 .lp-squad__n { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.lp-squad__n b { font-family: var(--display); font-size: 28px; line-height: 1; }
+.lp-squad__n b { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 28px; line-height: 1; }
 .lp-squad__n small { color: var(--lime); font-weight: 700; }
 
 .lp-grid-av { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; justify-items: center; }
@@ -1909,7 +2117,7 @@
   .lp-actions .lp-btn { flex: 1 1 100%; }
 
   .lp-hero { padding: 104px 0 56px; }
-  .lp-hero__stage { height: 520px; }
+  .lp-hero__stage { height: 560px; }
   .lp-phone { width: 250px; }
   .lp-floater { font-size: 12.5px; padding: 9px 12px 9px 9px; gap: 9px; }
   .lp-floater__icon { width: 32px; height: 32px; font-size: 15px; }
@@ -1965,7 +2173,7 @@
 @media (max-width: 420px) {
   .lp-nav .lp-brand__name { display: none; }
   .lp-phone { width: 230px; }
-  .lp-hero__stage { height: 480px; }
+  .lp-hero__stage { height: 530px; }
 }
 
 /* Mobil dikey diziliş alanı: oyuncu koordinatları döndürülmez, sadece oran değişir; saha çizgileri gizlenir */

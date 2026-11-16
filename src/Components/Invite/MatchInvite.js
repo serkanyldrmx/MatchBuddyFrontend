@@ -5,12 +5,13 @@ import { CalendarOutlined, ClockCircleOutlined, EnvironmentOutlined, LoginOutlin
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { getToken } from '../../api/config';
-import { invitesApi, PENDING_INVITE_KEY } from '../../api/invite';
+import { invitesApi } from '../../api/invite';
 import { formatPrice } from '../../api/venues';
 import { PlayerAvatar } from '../../ui';
 import { apiErrorMessage, errorCode, fullName, getCurrentUser } from '../../utils/format';
 import { roleOf, ROLE } from '../../utils/roles';
 import logo from '../../images/logo.png';
+import { clearPendingInvite, readPendingInvite, savePendingInvite } from './pendingInvite';
 import './MatchInvite.css';
 
 /**
@@ -31,19 +32,23 @@ export default function MatchInvite() {
     invitesApi
       .publicMatch(code)
       .then(setInvite)
-      .catch((e) => setError(apiErrorMessage(e, t('invite:notFound'))));
+      .catch((e) => {
+        // Geçersiz / silinmiş davet: saklı kod sonraki girişleri buraya yönlendirmesin
+        clearPendingInvite(code);
+        setError(apiErrorMessage(e, t('invite:notFound')));
+      });
   }, [code, t]);
 
   const join = useCallback(async () => {
     setJoining(true);
     try {
       const res = await invitesApi.joinByCode(code);
-      localStorage.removeItem(PENDING_INVITE_KEY);
+      clearPendingInvite(code);
       message.success(res?.message || t('invite:joined'));
       navigate(`/match-details/${res.matchId}`, { replace: true });
     } catch (e) {
       const c = errorCode(e);
-      localStorage.removeItem(PENDING_INVITE_KEY);
+      clearPendingInvite(code);
       if (c === 'MATCH_ALREADY_JOINED' || c === 'MATCH_ALREADY_WAITLISTED') {
         navigate(`/match-details/${invite?.matchId}`, { replace: true });
         return;
@@ -54,13 +59,19 @@ export default function MatchInvite() {
     }
   }, [code, invite, navigate, t]);
 
-  // Giriş / kayıttan dönüldüyse otomatik katıl
+  // Giriş / kayıttan dönüldüyse otomatik katıl. Davet kapandıysa / geçtiyse ya da bu hesap oyuncu değilse
+  // saklı kod silinir (yoksa her girişte bu sayfaya dönülür).
   useEffect(() => {
-    if (invite && isPlayer && localStorage.getItem(PENDING_INVITE_KEY) === code && !invite.isPast && !invite.isClosed) join();
-  }, [invite, isPlayer, code, join]);
+    if (!invite) return;
+    if (invite.isPast || invite.isClosed || (loggedIn && !isPlayer)) {
+      clearPendingInvite(code);
+      return;
+    }
+    if (isPlayer && readPendingInvite() === code) join();
+  }, [invite, loggedIn, isPlayer, code, join]);
 
   const goAuth = (path) => {
-    localStorage.setItem(PENDING_INVITE_KEY, code);
+    savePendingInvite(code);
     navigate(path);
   };
 

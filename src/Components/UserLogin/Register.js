@@ -8,7 +8,7 @@ import { api } from '../../api/config';
 import { usePublicParam } from '../../api/parameters';
 import SocialLogin from './SocialLogin';
 import useLoginFlow from './useLoginFlow';
-import { apiErrorMessage } from '../../utils/format';
+import { formErrorMessage } from '../../utils/format';
 import ImageCrop from "../../ui/ImageCrop";
 import { ACCEPTED_IMAGE_ACCEPT, imageError, prepareImage } from "../../utils/image";
 import { phoneDigits, phoneRule, toStoredPhone } from '../../utils/phone';
@@ -18,6 +18,15 @@ const optionalInt = (v) => {
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
 
+// Sunucu alan adı (playerModel) → form alanı
+const FIELD_ALIASES = {
+  playerName: 'name',
+  playerSurname: 'lastName',
+  userName: 'username',
+  phoneNumber: 'phone',
+  termsVersion: 'acceptTerms',
+};
+
 const RegisterForm = () => {
   const [form] = Form.useForm();
   const navigate = useNavigate();
@@ -25,17 +34,23 @@ const RegisterForm = () => {
   const rejectedRef = useRef(null); // kırpma öncesi reddedilen dosya
   const { t } = useTranslation();
   const termsVersion = usePublicParam('legal.termsVersion');
+  // Şifre kuralları: Şifremi unuttum ekranıyla aynı (sunucu parametreleri; sunucu yine doğrular)
+  const minLength = Number(usePublicParam('security.passwordMinLength')) || 6;
+  const needLetterDigit = usePublicParam('auth.passwordRequireLetterAndDigit') === true;
   const { finish, termsModal } = useLoginFlow();
+  const [submitting, setSubmitting] = useState(false);
 
-  const success = () => {
-    message.success(t('auth:register.success'));
-  };
-
-  const error = (errorMessage) => {
-    message.error(errorMessage || t('auth:register.failed'));
-  };
+  const passwordRules = [
+    { required: true, message: t('auth:register.passwordRequired') },
+    { min: minLength, message: t('auth:forgot.passwordMin', { count: minLength }) },
+    ...(needLetterDigit
+      ? [{ pattern: /^(?=.*\p{L})(?=.*\d).+$/u, message: t('auth:forgot.passwordLetterDigit') }]
+      : []),
+  ];
 
   const onFinish = async (values) => {
+    if (submitting) return;
+    setSubmitting(true);
     const formData = new FormData();
 
     // PlayerModel verilerini hazırla
@@ -53,51 +68,37 @@ const RegisterForm = () => {
       age: optionalInt(values.age),
       matchNotificationPermission: values.matchNotificationPermission ? 1 : 0,
       userScore: 0,
-      // KVKK: güncel kullanım koşulları + aydınlatma metni sürümü (docs/auth-api.md)
-      termsVersion: values.acceptTerms ? termsVersion : null,
+      // KVKK: kullanım koşulları kabul edildi + aydınlatma metni okundu → güncel sürüm (docs/auth-api.md).
+      // Aydınlatma bir rıza değil, bilgilendirmedir; sunucu tek bir termsVersion bekler.
+      termsVersion: values.acceptTerms && values.noticeRead ? termsVersion : null,
       marketingConsent: Boolean(values.marketingConsent),
     };
 
     // PlayerModel'i FormData'ya ekle
     formData.append("playerModel", JSON.stringify(playerModel));
 
-    // Fotoğrafı ekle (varsa)
-    if (fileList.length > 0) {
-      // Kırpılmış fotoğrafı tarayıcıda küçült (başarısız olursa orijinal gönderilir)
-      formData.append("profilePicture", await prepareImage(fileList[0]));
-    }
-
     try {
-      // Verileri ve fotoğrafı SavePlayer endpoint'ine gönder
-      await api.post("/api/Players/SavePlayer", formData, {
+      // Fotoğrafı ekle (varsa) — kırpılmış fotoğraf tarayıcıda küçültülür (başarısız olursa orijinal gönderilir)
+      if (fileList.length > 0) {
+        formData.append("profilePicture", await prepareImage(fileList[0]));
+      }
+      // Kayıt yanıtı giriş yanıtıyla aynıdır (token + player, refresh çerezi) → doğrudan oturum açılır.
+      // Davet linkinden gelindiyse useLoginFlow davete döndürür.
+      const { data } = await api.post("/api/Players/SavePlayer", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      success();
-      setTimeout(() => {
-        navigate("/login");
-      }, 1500);
-    } catch (err) {
-      // Extract error message
-      let errorMessage = t('auth:register.failed');
-      if (err.response?.data) {
-        if (err.response.data.code || err.response.data.Code) {
-          // Sunucu hata kodu varsa errors namespace'inden çevrilir
-          errorMessage = apiErrorMessage(err, t('auth:register.failed'));
-        } else if (err.response.data.message) {
-          errorMessage = err.response.data.message;
-        } else if (err.response.data.errors) {
-          // Handle validation errors
-          errorMessage = Object.values(err.response.data.errors)
-            .flat()
-            .join(", ");
-        } else if (err.response.data.title) {
-          errorMessage = err.response.data.title;
-        }
-      } else {
-        errorMessage = err.message;
+      if (data?.token && data?.player) {
+        finish(data, { successMessage: t('auth:register.success') });
+        return;
       }
-      console.error("Error:", err.response?.data || err.message);
-      error(errorMessage);
+      // Eski sunucu / oturum açılamadı: giriş sayfasına
+      message.success(t('auth:register.successLogin'));
+      navigate("/login");
+    } catch (err) {
+      // Alan hataları ilgili alanın altına; genel mesaj bildirim olarak
+      message.error(formErrorMessage(form, err, t('auth:register.failed'), { aliases: FIELD_ALIASES }));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -166,7 +167,7 @@ const RegisterForm = () => {
             <Form.Item
               name="password"
               label={t('auth:register.password')}
-              rules={[{ required: true, message: t('auth:register.passwordRequired') }]}
+              rules={passwordRules}
               hasFeedback
             >
               <Input.Password prefix={<LockOutlined />} placeholder={t('auth:register.passwordPlaceholder')} autoComplete="new-password" />
@@ -202,7 +203,10 @@ const RegisterForm = () => {
               name="name"
               label={t('auth:register.name')}
               tooltip={t('auth:register.nameTooltip')}
-              rules={[{ required: true, message: t('auth:register.nameRequired'), whitespace: true }]}
+              rules={[
+                { required: true, message: t('auth:register.nameRequired'), whitespace: true },
+                { min: 3, message: t('auth:register.nameMin', { count: 3 }) },
+              ]}
             >
               <Input prefix={<UserOutlined />} placeholder={t('auth:register.namePlaceholder')} autoComplete="given-name" />
             </Form.Item>
@@ -296,12 +300,21 @@ const RegisterForm = () => {
             <Trans i18nKey="auth:terms.accept" components={{ a: <Link to="/terms" target="_blank" rel="noopener" /> }} />
           </Checkbox>
         </Form.Item>
+        <Form.Item
+          name="noticeRead"
+          valuePropName="checked"
+          rules={[{ validator: (_, v) => (v ? Promise.resolve() : Promise.reject(new Error(t('auth:terms.noticeRequired')))) }]}
+        >
+          <Checkbox className="mb-auth__check">
+            <Trans i18nKey="auth:terms.notice" components={{ a: <Link to="/terms#kvkk" target="_blank" rel="noopener" /> }} />
+          </Checkbox>
+        </Form.Item>
         <Form.Item name="marketingConsent" valuePropName="checked">
           <Checkbox className="mb-auth__check">{t('auth:terms.marketing')}</Checkbox>
         </Form.Item>
 
         <Form.Item className="mb-auth__submit">
-          <Button type="primary" htmlType="submit" size="large" block>
+          <Button type="primary" htmlType="submit" size="large" block loading={submitting}>
             {t('auth:register.submit')}
           </Button>
         </Form.Item>

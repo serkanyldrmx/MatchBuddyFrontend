@@ -28,6 +28,7 @@ import Logo from '../../images/logo.png';
 import { Avatar, PEOPLE, Phone, ScreenHome, ScreenPost, STORY_SCREENS } from './LandingMocks';
 import { LineupPlayground, OwnerDashboard, ReliabilityDemo, SplitCalculator } from './LandingInteractive';
 import { prefersReducedMotion, useCountUp, useInView } from './landingHooks';
+import { usePublicParams } from '../../api/parameters';
 import SiteShell, { RevealText, SectionHead as BaseHead, SiteCta, scrollToId } from './Site';
 
 // Menüde vurgulanan ana sayfa bölümleri
@@ -207,7 +208,7 @@ function Audience() {
 }
 
 function Stat({ s, run }) {
-  const v = useCountUp(s.value, run, 1100);
+  const v = useCountUp(Number(s.value) || 0, run, 1100);
   return (
     <div className="lp-stat">
       <b>
@@ -222,13 +223,20 @@ function Stat({ s, run }) {
 
 function Stats() {
   const { t } = useTranslation('landing');
+  const params = usePublicParams();
   const stats = t('stats', { returnObjects: true });
   const marquee = t('marquee', { returnObjects: true });
   const [ref, inView] = useInView({ threshold: 0.4 });
+  // "param" alanı olan sayılar yönetici parametresinden okunur (çeviri dosyasındaki değer yedektir)
+  const value = (s) => {
+    if (!s.param) return s.value;
+    const n = Number(params.get(s.param));
+    return Number.isFinite(n) ? n : s.value;
+  };
   return (
     <section className="lp-stats">
       <div className="lp-wrap lp-stats__grid" ref={ref}>
-        {Array.isArray(stats) && stats.map((s) => <Stat key={s.label} s={s} run={inView} />)}
+        {Array.isArray(stats) && stats.map((s) => <Stat key={s.label} s={{ ...s, value: value(s) }} run={inView} />)}
       </div>
       <div className="lp-marquee" aria-hidden="true">
         <div className="lp-marquee__track">
@@ -577,7 +585,8 @@ function Venues() {
 /* ---------------- Kurulum + SSS ---------------- */
 function InstallFaq() {
   const { t } = useTranslation('landing');
-  const faqs = t('faq.items', { returnObjects: true });
+  const newPlayerMatches = Number(usePublicParams().get('reliability.newPlayerMatchCount'));
+  const faqs = t('faq.items', { returnObjects: true, matches: Number.isFinite(newPlayerMatches) ? newPlayerMatches : 3 });
   const platforms = [
     { key: 'android', icon: <AndroidFilled /> },
     { key: 'ios', icon: <AppleFilled /> },
