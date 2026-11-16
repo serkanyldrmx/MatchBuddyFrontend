@@ -18,6 +18,7 @@ import WeatherBadge from '../../ui/WeatherBadge';
 import { matchesApi, PARTICIPANT_STATUS } from '../../api/matches';
 import { formatPrice, SURFACE } from '../../api/venues';
 import { CapacityRing, MatchStatusTag, PlayerAvatar } from '../../ui';
+import { InviteOnlyBadge } from '../Home/matchVisibility';
 import { apiErrorMessage, fullName, isPast } from '../../utils/format';
 import './Post.css';
 
@@ -126,6 +127,7 @@ export default function MatchCard({ match, onChanged }) {
           )}
           {!past && missing > 0 && missing <= 3 && <span className="mb-chip is-live">{t('match:card.missing', { count: missing })}</span>}
           {lookingOpp && <span className="mb-chip is-pending">{t('match:sides.seekingOpponent')}</span>}
+          <InviteOnlyBadge match={match} />
           {match.perPlayer != null && !hasResult && (
             <span className="mb-fixture__price">{t('match:card.perPlayer', { price: formatPrice(match.perPlayer) })}</span>
           )}

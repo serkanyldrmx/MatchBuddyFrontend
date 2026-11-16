@@ -273,3 +273,34 @@
     width: 100%;
   }
 }
+
+/* Sayfa sonu: Kullanım koşulları ve KVKK · Bize ulaşın */
+.mb-settings__links {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--mb-border, rgba(127, 127, 127, 0.2));
+  overflow: hidden;
+}
+
+.mb-settings__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  color: var(--mb-text);
+}
+
+.mb-settings__link + .mb-settings__link {
+  border-top: 1px solid var(--mb-border, rgba(127, 127, 127, 0.2));
+}
+
+.mb-settings__link span {
+  flex: 1;
+}
+
+.mb-settings__link:hover {
+  color: var(--mb-primary);
+}

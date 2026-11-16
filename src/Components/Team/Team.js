@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { App, Avatar, Button, Card, Dropdown, Input, Segmented, Skeleton, Tooltip, Typography } from 'antd';
-import { CrownOutlined, DeleteOutlined, EditOutlined, LogoutOutlined, MoreOutlined, PlusOutlined, RobotOutlined, SearchOutlined, SendOutlined, TeamOutlined } from '@ant-design/icons';
+import { CrownOutlined, DeleteOutlined, EditOutlined, LogoutOutlined, MoreOutlined, PlusOutlined, SearchOutlined, SendOutlined, TeamOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/config';
 import { EmptyState, PageHeader, PlayerAvatar } from '../../ui';
@@ -120,9 +120,6 @@ const Team = () => {
         subtitle={t('team:list.subtitle')}
         icon={<TeamOutlined />}
         extra={[
-          <Button key="ai" icon={<RobotOutlined />} onClick={() => navigate('/teamAICreate')}>
-            {t('team:list.createWithAI')}
-          </Button>,
           <Button key="new" type="primary" icon={<PlusOutlined />} onClick={() => navigate('/create-team')}>
             {t('team:list.create')}
           </Button>,

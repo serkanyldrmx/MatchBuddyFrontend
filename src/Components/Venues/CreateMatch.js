@@ -12,6 +12,7 @@ import {
   GlobalOutlined,
   HomeOutlined,
   InfoCircleOutlined,
+  LockOutlined,
   PhoneOutlined,
   SafetyCertificateOutlined,
   SearchOutlined,
@@ -23,6 +24,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/config';
 import { matchesApi } from '../../api/matches';
+import { MATCH_VISIBILITY } from '../Home/matchVisibility';
 import { formatPrice, SURFACE, venuesApi } from '../../api/venues';
 import { PageHeader } from '../../ui';
 import { apiErrorMessage, errorCode, fieldErrorsOf, getCurrentUser, mediaUrl } from '../../utils/format';
@@ -178,8 +180,9 @@ export default function CreateMatch() {
   const [step, setStep] = useState(0);
 
   useScrollTopOn(step); // adım değişince sayfanın başına
-  // 'partner' = anlaşmalı tesiste rezervasyon, 'external' = telefonla ayarlanan başka bir saha
-  const [venueMode, setVenueMode] = useState(params.get('external') === '1' && !params.get('stadiumId') ? 'external' : 'partner');
+  // 'partner' = anlaşmalı tesiste rezervasyon, 'external' = telefonla ayarlanan başka bir saha.
+  // Varsayılan harici saha: çoğu oyuncunun yakınında anlaşmalı tesis yok. Tesis sayfasından gelindiyse (stadiumId) anlaşmalı.
+  const [venueMode, setVenueMode] = useState(params.get('stadiumId') && params.get('external') !== '1' ? 'partner' : 'external');
   const isExternal = venueMode === 'external';
   const [ext, setExt] = useState(EMPTY_EXTERNAL);
   const [savedVenues, setSavedVenues] = useState([]);
@@ -209,6 +212,7 @@ export default function CreateMatch() {
   const [cameraRequested, setCameraRequested] = useState(false);
   const [minReliability, setMinReliability] = useState(0); // 0 = sınır yok
   const [repeatWeekly, setRepeatWeekly] = useState(false); // her hafta aynı gün ve saatte
+  const [visibility, setVisibility] = useState(MATCH_VISIBILITY.PUBLIC); // 1 = sadece davet / link
 
   const [quote, setQuote] = useState(null);
   const [quoting, setQuoting] = useState(false);
@@ -382,6 +386,7 @@ export default function CreateMatch() {
       lookingForOpponent: matchType === 'team' && opponentMode === 'looking',
       minReliability: minReliability || null,
       repeatWeekly,
+      visibility,
     };
     try {
       const res = await venuesApi.createMatch(body);
@@ -437,6 +442,7 @@ export default function CreateMatch() {
       awayTeamId: matchType === 'team' && opponentMode === 'invite' ? awayTeamId : null,
       lookingForOpponent: matchType === 'team' && opponentMode === 'looking',
       minReliability: minReliability || null,
+      visibility,
     };
     try {
       const res = await matchesApi.createExternal(body);
@@ -546,18 +552,18 @@ export default function CreateMatch() {
   };
   const modeSwitch = (
     <div className="mb-cm-mode" role="radiogroup" aria-label={t('venues:external.modeLabel')}>
-      <button type="button" role="radio" aria-checked={!isExternal} className={`mb-cm-mode__item${!isExternal ? ' is-active' : ''}`} onClick={() => switchMode('partner')}>
-        <SafetyCertificateOutlined />
-        <span>
-          <strong>{t('venues:external.modePartner')}</strong>
-          <small>{t('venues:external.modePartnerDesc')}</small>
-        </span>
-      </button>
       <button type="button" role="radio" aria-checked={isExternal} className={`mb-cm-mode__item${isExternal ? ' is-active' : ''}`} onClick={() => switchMode('external')}>
         <PhoneOutlined />
         <span>
           <strong>{t('venues:external.modeExternal')}</strong>
           <small>{t('venues:external.modeExternalDesc')}</small>
+        </span>
+      </button>
+      <button type="button" role="radio" aria-checked={!isExternal} className={`mb-cm-mode__item${!isExternal ? ' is-active' : ''}`} onClick={() => switchMode('partner')}>
+        <SafetyCertificateOutlined />
+        <span>
+          <strong>{t('venues:external.modePartner')}</strong>
+          <small>{t('venues:external.modePartnerDesc')}</small>
         </span>
       </button>
     </div>
@@ -580,6 +586,21 @@ export default function CreateMatch() {
   const stepSlot = (
     <>
       {modeSwitch}
+      {!venuesLoading && venues.length === 0 && (
+        <Alert
+          type="info"
+          showIcon
+          className="mb-cm-no-partner"
+          message={t('venues:createMatch.slot.noPartnerTitle')}
+          description={t('venues:createMatch.slot.noPartnerText')}
+          action={
+            <Button size="small" type="primary" icon={<PhoneOutlined />} onClick={() => switchMode('external')}>
+              {t('venues:external.switchHint')}
+            </Button>
+          }
+          style={{ marginBottom: 16 }}
+        />
+      )}
       <div className="mb-cm-field">
         <label>{t('venues:createMatch.slot.venue')}</label>
         <Select
@@ -692,6 +713,22 @@ export default function CreateMatch() {
           ]}
         />
         <p className="mb-hint"><InfoCircleOutlined /> {t('venues:createMatch.squad.minReliabilityHint')}</p>
+      </div>
+
+      <div className="mb-cm-field">
+        <label>{t('venues:createMatch.squad.visibility')}</label>
+        <Segmented
+          value={visibility}
+          onChange={setVisibility}
+          options={[
+            { value: MATCH_VISIBILITY.PUBLIC, label: t('venues:createMatch.squad.visibilityPublic'), icon: <GlobalOutlined /> },
+            { value: MATCH_VISIBILITY.INVITE_ONLY, label: t('venues:createMatch.squad.visibilityInviteOnly'), icon: <LockOutlined /> },
+          ]}
+        />
+        <p className="mb-hint">
+          <InfoCircleOutlined />{' '}
+          {visibility === MATCH_VISIBILITY.INVITE_ONLY ? t('venues:createMatch.squad.visibilityInviteOnlyHint') : t('venues:createMatch.squad.visibilityPublicHint')}
+        </p>
       </div>
 
       {!isExternal && (

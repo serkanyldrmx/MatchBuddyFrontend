@@ -23,6 +23,7 @@ import {
   ToolOutlined,
   UnorderedListOutlined,
   VideoCameraOutlined,
+  PhoneOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { Trans, useTranslation } from 'react-i18next';
@@ -350,16 +351,31 @@ export default function Venues() {
           </Row>
         ) : list.length === 0 ? (
           <Card>
-            <EmptyState description={venues.length ? t('venues:list.emptyFiltered') : t('venues:list.emptyNone')} />
+            {/* Anlaşmalı tesis yoksa da oyuncu takılmasın: istediği sahada maç kurabilir */}
+            <EmptyState description={venues.length ? t('venues:list.emptyFiltered') : t('venues:list.emptyNone')}>
+              {!venues.length && <p className="mb-hint">{t('venues:list.emptyNoneHint')}</p>}
+              <Button type="primary" icon={<PhoneOutlined />} onClick={() => navigate('/matches/new')}>
+                {t('venues:list.externalCta')}
+              </Button>
+            </EmptyState>
           </Card>
         ) : (
-          <Row gutter={[20, 20]}>
-            {list.map((v) => (
-              <Col key={v.stadiumId} xs={24} md={12} xl={8}>
-                <VenueCard v={v} onOpen={() => open(v)} showFree={!!date} />
-              </Col>
-            ))}
-          </Row>
+          <>
+            <Row gutter={[20, 20]}>
+              {list.map((v) => (
+                <Col key={v.stadiumId} xs={24} md={12} xl={8}>
+                  <VenueCard v={v} onOpen={() => open(v)} showFree={!!date} />
+                </Col>
+              ))}
+            </Row>
+            {/* Anlaşmalı tesis sayısı az: listede olmayan sahada da maç kurulabilir */}
+            <div className="mb-venue-external-hint">
+              <span>{t('venues:list.externalHint')}</span>
+              <Button type="link" icon={<PhoneOutlined />} onClick={() => navigate('/matches/new')}>
+                {t('venues:list.externalCta')}
+              </Button>
+            </div>
+          </>
         )
       ) : (
         <Row gutter={[20, 20]}>
@@ -369,7 +385,11 @@ export default function Venues() {
               {loading ? (
                 <Skeleton active paragraph={{ rows: 6 }} />
               ) : list.length === 0 ? (
-                <EmptyState description={t('venues:list.notFound')} />
+                <EmptyState description={t('venues:list.notFound')}>
+                  <Button icon={<PhoneOutlined />} onClick={() => navigate('/matches/new')}>
+                    {t('venues:list.externalCta')}
+                  </Button>
+                </EmptyState>
               ) : (
                 <div className="mb-venue-side__list">
                   {list.map((v) => (

@@ -72,7 +72,9 @@
     "venuePlaceholder": "Tüm halı sahalar",
     "emptyFriends": "Takip ettiklerinin katıldığı bir maç yok. Daha çok oyuncu takip et!",
     "empty": "Bu filtrede maç yok",
-    "discoverPlayers": "Oyuncu keşfet"
+    "discoverPlayers": "Oyuncu keşfet",
+    "errorTitle": "Maçlar yüklenemedi",
+    "errorText": "Bağlantında bir sorun olabilir. Biraz sonra tekrar dene."
   },
   "leaders": {
     "title": "Haftanın yıldızları",
@@ -83,10 +85,10 @@
     "goals_other": "{{count}} gol"
   },
   "promo": {
-    "aiTeamTitle": "Dengeli takım kur",
-    "aiTeamText": "Yapay zeka oyuncuları puanlarına göre iki denk takıma bölsün.",
-    "venuesTitle": "Anlaşmalı halı sahalar",
-    "venuesText": "Boş saatleri gör, fiyatları karşılaştır, sahanı ayırt."
+    "venuesTitle": "Halı sahalar",
+    "venuesText": "Anlaşmalı tesislerde boş saatleri gör; listede olmayan bir sahada da maç kurabilirsin.",
+    "noPartnerTitle": "Yakında anlaşmalı sahalar burada",
+    "noPartnerText": "Şimdilik istediğin sahada maç kur: sahayı telefonla ayarla, kadroyu buradan topla."
   },
   "guestModal": {
     "updated": "Misafir oyuncu güncellendi.",

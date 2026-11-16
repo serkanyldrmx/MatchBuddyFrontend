@@ -1,13 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { App, Button, Card, Col, Input, Row, Segmented, Select, Skeleton, Space, Spin } from 'antd';
+import { App, Button, Card, Col, Input, Result, Row, Segmented, Select, Skeleton, Space, Spin } from 'antd';
 import {
   ArrowRightOutlined,
   CrownFilled,
   EnvironmentOutlined,
   FireOutlined,
   MailOutlined,
+  PhoneOutlined,
   PlusOutlined,
+  ReloadOutlined,
   RobotOutlined,
   SearchOutlined,
   ThunderboltOutlined,
@@ -73,8 +75,11 @@ function Home() {
 
   const [matches, setMatches] = useState([]);
   const [deals, setDeals] = useState([]);
+  // Anlaşmalı tesis sayısı (null = bilinmiyor / yüklenemedi). 0 ise yan sütunda "yakında" kartı gösterilir.
+  const [partnerCount, setPartnerCount] = useState(null);
   const [leaders, setLeaders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiOrder, setAiOrder] = useState(null); // matchId -> { rank, message }
   const [filter, setFilter] = useState('upcoming');
@@ -92,7 +97,9 @@ function Home() {
   const load = useCallback(async () => {
     try {
       setMatches(await matchesApi.feed());
+      setLoadError(false);
     } catch (e) {
+      setLoadError(true);
       message.error(apiErrorMessage(e, t('home:loadFailed')));
     } finally {
       setLoading(false);
@@ -104,7 +111,10 @@ function Home() {
     playersApi.leaderboard(5).then(setLeaders).catch(() => {});
     venuesApi
       .list()
-      .then((list) => setDeals((list || []).filter((v) => v.hasActiveCampaign)))
+      .then((list) => {
+        setPartnerCount((list || []).length);
+        setDeals((list || []).filter((v) => v.hasActiveCampaign));
+      })
       .catch(() => {});
   }, [load]);
 
@@ -333,6 +343,26 @@ function Home() {
                     <Skeleton active avatar paragraph={{ rows: 2 }} />
                   </Card>
                 ))
+              ) : loadError && matches.length === 0 ? (
+                <Card>
+                  <Result
+                    status="warning"
+                    title={t('home:feed.errorTitle')}
+                    subTitle={t('home:feed.errorText')}
+                    extra={
+                      <Button
+                        type="primary"
+                        icon={<ReloadOutlined />}
+                        onClick={() => {
+                          setLoading(true);
+                          load();
+                        }}
+                      >
+                        {t('common:actions.retry')}
+                      </Button>
+                    }
+                  />
+                </Card>
               ) : visible.length === 0 ? (
                 <Card>
                   <EmptyState
@@ -404,22 +434,26 @@ function Home() {
               )}
             </Card>
 
-            <div className="mb-promo" onClick={() => navigate('/teamAICreate')}>
-              <ThunderboltOutlined className="mb-promo__icon" />
-              <div>
-                <h4>{t('home:promo.aiTeamTitle')}</h4>
-                <p>{t('home:promo.aiTeamText')}</p>
+            {/* Anlaşmalı tesis yoksa: boş tesis listesine değil, istediği sahada maç kurmaya yönlendir */}
+            {partnerCount === 0 ? (
+              <div className="mb-promo" onClick={() => navigate('/matches/new')}>
+                <PhoneOutlined className="mb-promo__icon" />
+                <div>
+                  <h4>{t('home:promo.noPartnerTitle')}</h4>
+                  <p>{t('home:promo.noPartnerText')}</p>
+                </div>
+                <ArrowRightOutlined />
               </div>
-              <ArrowRightOutlined />
-            </div>
-            <div className="mb-promo is-blue" onClick={() => navigate('/venues')}>
-              <EnvironmentOutlined className="mb-promo__icon" />
-              <div>
-                <h4>{t('home:promo.venuesTitle')}</h4>
-                <p>{t('home:promo.venuesText')}</p>
+            ) : (
+              <div className="mb-promo is-blue" onClick={() => navigate('/venues')}>
+                <EnvironmentOutlined className="mb-promo__icon" />
+                <div>
+                  <h4>{t('home:promo.venuesTitle')}</h4>
+                  <p>{t('home:promo.venuesText')}</p>
+                </div>
+                <ArrowRightOutlined />
               </div>
-              <ArrowRightOutlined />
-            </div>
+            )}
           </div>
         </Col>
       </Row>

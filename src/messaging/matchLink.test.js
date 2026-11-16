@@ -1,10 +1,10 @@
+import { matchLinkOf } from './MessageExtras';
+import { notificationLink } from '../layout/notificationTypes';
+// jest.mock çağrıları babel-jest ile import'ların önüne taşınır (hoisting)
 // Anlık bağlantı (SignalR/axios) ve i18n bu saf fonksiyonlar için gerekmez
 jest.mock('../api/realtime', () => ({ invokeRealtime: jest.fn(), onRealtime: jest.fn(() => () => {}) }));
 jest.mock('../i18n', () => ({ __esModule: true, default: { t: (k) => k } }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k) => k }) }));
-
-import { matchLinkOf } from './MessageExtras';
-import { notificationLink } from '../layout/notificationTypes';
 
 describe('matchLinkOf (sohbetteki maç kartı)', () => {
   it('davet linkini uygulama içi davet sayfasına çevirir', () => {

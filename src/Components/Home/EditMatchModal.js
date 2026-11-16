@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, App, Form, Input, InputNumber, Modal } from 'antd';
-import { EditOutlined } from '@ant-design/icons';
+import { Alert, App, Form, Input, InputNumber, Modal, Segmented } from 'antd';
+import { EditOutlined, GlobalOutlined, LockOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { matchesApi } from '../../api/matches';
 import { usePublicParams } from '../../api/parameters';
 import { apiErrorMessage } from '../../utils/format';
+import { MATCH_VISIBILITY } from './matchVisibility';
 
 /**
  * Maç bilgilerini düzenleme (kurucu / admin): ad, açıklama, oyuncu sayısı.
@@ -30,11 +31,13 @@ function EditMatchModal({ open, detail, rosterCount, onClose, onSaved }) {
         matchName: detail.matchName || '',
         description: detail.description || '',
         userCount: detail.capacity,
+        visibility: Number(detail.visibility) || MATCH_VISIBILITY.PUBLIC,
       });
     }
   }, [open, detail, form]);
 
   const userCount = Form.useWatch('userCount', form);
+  const visibility = Form.useWatch('visibility', form);
   const perSide = userCount ? Math.ceil(userCount / 2) : null;
 
   const submit = async () => {
@@ -51,6 +54,7 @@ function EditMatchModal({ open, detail, rosterCount, onClose, onSaved }) {
         matchName: values.matchName.trim(),
         description: (values.description || '').trim(),
         userCount: values.userCount,
+        visibility: values.visibility,
       });
       message.success(res?.message || t('match:edit.saved'));
       onClose();
@@ -109,6 +113,18 @@ function EditMatchModal({ open, detail, rosterCount, onClose, onSaved }) {
             message={t('match:edit.rosterNote', { count: rosterCount })}
           />
         )}
+        <Form.Item
+          name="visibility"
+          label={t('match:visibility.label')}
+          extra={visibility === MATCH_VISIBILITY.INVITE_ONLY ? t('match:visibility.inviteOnlyHint') : t('match:visibility.publicHint')}
+        >
+          <Segmented
+            options={[
+              { value: MATCH_VISIBILITY.PUBLIC, label: t('match:visibility.public'), icon: <GlobalOutlined /> },
+              { value: MATCH_VISIBILITY.INVITE_ONLY, label: t('match:visibility.inviteOnly'), icon: <LockOutlined /> },
+            ]}
+          />
+        </Form.Item>
         <Form.Item name="description" label={t('match:edit.description')}>
           <Input.TextArea rows={3} maxLength={1000} showCount placeholder={t('match:edit.descriptionPlaceholder')} />
         </Form.Item>

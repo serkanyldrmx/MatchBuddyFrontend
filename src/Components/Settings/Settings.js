@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Alert, App, Button, Card, Input, Modal, Radio, Select, Skeleton, Switch, Tag } from 'antd';
-import { BellOutlined, BgColorsOutlined, DownloadOutlined, GlobalOutlined, DeleteOutlined, LockOutlined, LogoutOutlined, SettingOutlined, StopOutlined, WarningOutlined } from '@ant-design/icons';
+import { BellOutlined, BgColorsOutlined, CustomerServiceOutlined, DownloadOutlined, FileProtectOutlined, GlobalOutlined, DeleteOutlined, LockOutlined, LogoutOutlined, RightOutlined, SettingOutlined, StopOutlined, WarningOutlined } from '@ant-design/icons';
 import { Trans, useTranslation } from 'react-i18next';
 import { api, logout } from '../../api/config';
 import { authApi } from '../../api/auth';
@@ -426,6 +427,20 @@ export default function Settings() {
         </div>
       </Modal>
       <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
+
+      {/* Yasal metinler ve destek */}
+      <nav className="mb-settings__links" aria-label={t('settings:links.ariaLabel')}>
+        <Link to="/terms" className="mb-settings__link">
+          <FileProtectOutlined />
+          <span>{t('settings:links.terms')}</span>
+          <RightOutlined />
+        </Link>
+        <Link to="/iletisim" className="mb-settings__link">
+          <CustomerServiceOutlined />
+          <span>{t('settings:links.contact')}</span>
+          <RightOutlined />
+        </Link>
+      </nav>
     </div>
   );
 }

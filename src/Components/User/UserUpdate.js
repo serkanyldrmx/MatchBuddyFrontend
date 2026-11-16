@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { App, Avatar, Button, Card, Col, Form, Input, InputNumber, Row, Space, Typography, Upload } from 'antd';
-import { EditOutlined, LockOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons';
+import { EditOutlined, SettingOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/config';
 import { USER_CHANGED } from '../../layout/AppLayout';
@@ -12,7 +12,6 @@ import { ACCEPTED_IMAGE_ACCEPT, imageError, preparedImageError, prepareImage } f
 import { usePublicParams } from '../../api/parameters';
 import './User.css';
 import { phoneDigits, phoneRule, toStoredPhone } from '../../utils/phone';
-import ChangePasswordModal from '../Settings/ChangePasswordModal';
 
 const { Text } = Typography;
 
@@ -28,7 +27,6 @@ function UserUpdate() {
   const rejectedRef = useRef(null); // kırpma öncesi reddedilen dosya
   const params = usePublicParams();
   const maxMb = params.get('media.maxUploadMb');
-  const [passwordOpen, setPasswordOpen] = useState(false);
 
   useEffect(() => {
     // Formu sunucudaki güncel profil ile doldur
@@ -203,18 +201,6 @@ function UserUpdate() {
           </Col>
 
           <Col xs={24} lg={8}>
-            {/* Şifre burada değil: mevcut şifreyi soran "Şifre değiştir" penceresi (Ayarlar ile aynı) */}
-            {getCurrentUser()?.hasPassword !== false && (
-              <Card bordered={false} title={t('profile:edit.password.title')} style={{ marginBottom: 24 }}>
-                <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-                  {t('profile:edit.password.moved')}
-                </Text>
-                <Button icon={<LockOutlined />} onClick={() => setPasswordOpen(true)}>
-                  {t('profile:edit.password.change')}
-                </Button>
-              </Card>
-            )}
-            <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
             <Card bordered={false}>
               <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
                 <Button onClick={() => navigate('/user')}>{t('common:actions.cancel')}</Button>
@@ -222,6 +208,10 @@ function UserUpdate() {
                   {t('profile:edit.submit')}
                 </Button>
               </Space>
+              {/* Şifre ve hesap ayarları yalnızca Ayarlar sayfasında */}
+              <Button type="link" icon={<SettingOutlined />} onClick={() => navigate('/settings')} style={{ paddingLeft: 0, marginTop: 8 }}>
+                {t('profile:edit.accountSettingsLink')}
+              </Button>
             </Card>
           </Col>
         </Row>

@@ -81,7 +81,10 @@
       "pitchCount_other": "{{count}} saha",
       "priceFrom": "<b>{{price}}</b><s>'den başlayan /saat</s>",
       "clickForPrice": "Fiyat için tıkla"
-    }
+    },
+    "emptyNoneHint": "Anlaşmalı sahalar yakında burada olacak. Şimdilik istediğin sahada maç kurabilirsin.",
+    "externalHint": "Sahan listede yok mu?",
+    "externalCta": "İstediğin sahada maç kur"
   },
   "slotPicker": {
     "prevDays": "Önceki günler",
@@ -220,7 +223,9 @@
       "unavailable": "Seçtiğin süre için saha müsait değil.",
       "unavailableHint": "Süreyi kısalt ya da başka bir saat seç.",
       "pickVenueHint": "Maç kurmak için önce anlaşmalı bir tesis seç.",
-      "browseVenues": "Tesislere göz at"
+      "browseVenues": "Tesislere göz at",
+      "noPartnerTitle": "Yakında anlaşmalı sahalar burada",
+      "noPartnerText": "Şimdilik anlaşmalı tesis yok. Sahayı telefonla ayarla, maçını istediğin sahada kur."
     },
     "squad": {
       "matchName": "Maç adı",
@@ -252,7 +257,12 @@
       "minReliabilityGood": "Puanı {{score}}+",
       "minReliabilityHint": "Güvenilirlik puanı, son dakika iptal eden ve maça gelmeyen oyuncularda düşer. Yeni oyuncular bu sınıra takılmaz.",
       "repeatWeekly": "Her hafta tekrarla",
-      "repeatWeeklyHint": "Her hafta aynı gün ve saatte maç otomatik açılır, geçen haftanın oyuncularına \"bu hafta da geliyor musun?\" daveti gider. İşletme bir kez onaylayınca sonraki haftalar otomatik onaylanır."
+      "repeatWeeklyHint": "Her hafta aynı gün ve saatte maç otomatik açılır, geçen haftanın oyuncularına \"bu hafta da geliyor musun?\" daveti gider. İşletme bir kez onaylayınca sonraki haftalar otomatik onaylanır.",
+      "visibility": "Kimler katılabilir?",
+      "visibilityPublic": "Herkese açık",
+      "visibilityInviteOnly": "Sadece davetle",
+      "visibilityPublicHint": "Maç akışta herkese görünür, isteyen katılabilir.",
+      "visibilityInviteOnlyHint": "Maç akışta görünmez. Davet ettiğin arkadaşların, takım üyelerin ve maç linkini paylaştığın kişiler katılabilir."
     },
     "extras": {
       "none": "Bu tesiste ek hizmet yok. Özeti kontrol edip rezervasyonunu gönderebilirsin.",

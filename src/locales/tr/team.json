@@ -3,7 +3,6 @@
   "list": {
     "title": "Takımlar",
     "subtitle": "Takımlarını yönet, kadroyu düzenle veya yeni bir takım kur.",
-    "createWithAI": "AI ile oluştur",
     "create": "Takım oluştur",
     "loadError": "Takımlar yüklenemedi.",
     "deleteConfirm": {

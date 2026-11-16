@@ -152,5 +152,10 @@
     "hint": "Şifreni unuttuysan çıkış yapıp giriş ekranındaki “Şifremi unuttum” bağlantısını kullan.",
     "saved": "Şifren değiştirildi.",
     "failed": "Şifre değiştirilemedi."
+  },
+  "links": {
+    "ariaLabel": "Yasal ve destek",
+    "terms": "Kullanım koşulları ve KVKK",
+    "contact": "Bize ulaşın"
   }
 }

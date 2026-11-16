@@ -1,0 +1,10 @@
+/* Sadece davetle açık maç rozeti (kart ve maç detayı) */
+.mb-chip.mb-chip--lock {
+  color: var(--mb-text-2);
+  border-color: currentColor;
+  background: transparent;
+}
+
+.mb-chip.mb-chip--lock::before {
+  display: none;
+}

@@ -11,7 +11,6 @@ import {
   EnvironmentOutlined,
   LogoutOutlined,
   PlayCircleOutlined,
-  RobotOutlined,
   TeamOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons';
@@ -271,9 +270,6 @@ function JoinPanel({ tour, onJoin, joining }) {
         <span className="mb-tr-hint">{t('tournaments:join.needTeam')}</span>
         <Link to="/create-team">
           <Button icon={<UsergroupAddOutlined />}>{t('tournaments:join.createTeam')}</Button>
-        </Link>
-        <Link to="/teamAICreate">
-          <Button icon={<RobotOutlined />}>{t('tournaments:join.createTeamAI')}</Button>
         </Link>
       </div>
     );

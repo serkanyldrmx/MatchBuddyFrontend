@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Badge, Button, Drawer, Dropdown, Grid, Layout, Menu, Tooltip, Typography } from 'antd';
 import { Trans, useTranslation } from 'react-i18next';
 import {
+  AppstoreOutlined,
   CalendarOutlined,
   EditOutlined,
   FlagOutlined,
@@ -15,7 +16,6 @@ import {
   MenuOutlined,
   MessageOutlined,
   PlusOutlined,
-  RobotOutlined,
   TrophyOutlined,
   TeamOutlined,
   UserOutlined,
@@ -37,20 +37,24 @@ const { Sider, Header, Content } = Layout;
 const { Text } = Typography;
 export const USER_CHANGED = 'mb:user-changed';
 
-// labelKey: render anında t() ile çevrilir
+// labelKey: render anında t() ile çevrilir. Ana menü: en sık kullanılanlar (Mesajlar, Maçlar'ın hemen altına eklenir)
 const MENU = [
   { key: '/home', icon: <HomeOutlined />, labelKey: 'layout:nav.matches' },
-  { key: '/feed', icon: <ThunderboltOutlined />, labelKey: 'layout:nav.feed' },
+  { key: '/venues', icon: <EnvironmentOutlined />, labelKey: 'layout:nav.venues' },
   { key: '/calendar', icon: <CalendarOutlined />, labelKey: 'layout:nav.calendar' },
   { key: '/friends', icon: <UserOutlined />, labelKey: 'layout:nav.friends' },
   { key: '/team', icon: <TeamOutlined />, labelKey: 'layout:nav.teams' },
+];
+// İkincil grup ("Keşfet"): menüde katlanır, içindeki bir sayfadayken açık gelir
+const EXPLORE_MENU = [
+  { key: '/feed', icon: <ThunderboltOutlined />, labelKey: 'layout:nav.feed' },
   { key: '/tournaments', icon: <FlagOutlined />, labelKey: 'layout:nav.tournaments' },
   { key: '/leaderboard', icon: <TrophyOutlined />, labelKey: 'layout:nav.leaderboard' },
-  { key: '/venues', icon: <EnvironmentOutlined />, labelKey: 'layout:nav.venues' },
-  { key: '/teamAICreate', icon: <RobotOutlined />, labelKey: 'layout:nav.aiTeam' },
 ];
+const ALL_MENU = [...MENU, ...EXPLORE_MENU];
 
 const MESSAGES_KEY = '__messages';
+const EXPLORE_KEY = '__explore';
 
 // Detay sayfaları hangi menü öğesine ait?
 const activeKey = (path) => {
@@ -59,8 +63,9 @@ const activeKey = (path) => {
   if (path.startsWith('/player/')) return '/friends';
   if (path.startsWith('/matches/new')) return '/home';
   const p = path.toLowerCase();
-  return MENU.find((m) => p === m.key.toLowerCase() || p.startsWith(`${m.key.toLowerCase()}/`))?.key;
+  return ALL_MENU.find((m) => p === m.key.toLowerCase() || p.startsWith(`${m.key.toLowerCase()}/`))?.key;
 };
+const isExploreKey = (key) => EXPLORE_MENU.some((m) => m.key === key);
 
 /** Uygulama kabukları açıkken body'ye sınıf ekler: telefon için global kurallar (mobile.css) giriş ekranlarına dokunmaz */
 export function useAppBodyClass() {
@@ -192,14 +197,6 @@ export default function AppLayout() {
   // Sunucudaki tema/dil tercihini uygula, tema değişikliklerini PlayerSettings'e kaydet
   usePlayerPreferencesSync();
 
-  // Eski /chat bağlantısı: mesaj panelini aç
-  useEffect(() => {
-    if (location.pathname.toLowerCase() === '/chat' || location.pathname.toLowerCase() === '/chatwindow') {
-      openMessages();
-      navigate('/home', { replace: true });
-    }
-  }, [location.pathname, openMessages, navigate]);
-
   // Mesaj bildirimi / push: ?messages=1 mesaj panelini açar
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -215,11 +212,20 @@ export default function AppLayout() {
   // Telefonda sol kenardan sağa kaydırma: menüyü aç
   useEdgeSwipe(isMobile, openNav);
 
+  const selectedKey = activeKey(location.pathname);
+  // "Keşfet" grubu: kullanıcı açıp kapatabilir; grubun bir sayfasına gidilince açılır
+  const [openKeys, setOpenKeys] = useState(() => (isExploreKey(selectedKey) ? [EXPLORE_KEY] : []));
+  useEffect(() => {
+    if (isExploreKey(selectedKey)) setOpenKeys((keys) => (keys.includes(EXPLORE_KEY) ? keys : [...keys, EXPLORE_KEY]));
+  }, [selectedKey]);
+
   const menu = (
     <Menu
       theme="dark"
       mode="inline"
-      selectedKeys={[activeKey(location.pathname)]}
+      selectedKeys={[selectedKey]}
+      openKeys={openKeys}
+      onOpenChange={setOpenKeys}
       items={[
         ...MENU.slice(0, 1).map(({ labelKey, ...m }) => ({ ...m, label: t(labelKey) })),
         // Mesajlar: sayfa değil panel; okunmamış sayısıyla menüde görünür olsun
@@ -234,6 +240,12 @@ export default function AppLayout() {
           ),
         },
         ...MENU.slice(1).map(({ labelKey, ...m }) => ({ ...m, label: t(labelKey) })),
+        {
+          key: EXPLORE_KEY,
+          icon: <AppstoreOutlined />,
+          label: t('layout:nav.explore'),
+          children: EXPLORE_MENU.map(({ labelKey, ...m }) => ({ ...m, label: t(labelKey) })),
+        },
       ]}
       onClick={({ key }) => {
         if (key === MESSAGES_KEY) {

@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { App, Button, Card, Col, Descriptions, Empty, Grid, Row, Tag } from 'antd';
-import { CrownFilled, EditOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Descriptions, Empty, Grid, Result, Row, Tag } from 'antd';
+import { CrownFilled, EditOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/config';
@@ -12,7 +12,6 @@ import './User.css';
 import { formatPhone } from '../../utils/phone';
 
 function User() {
-  const { message } = App.useApp();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isPhone = Grid.useBreakpoint().md === false;
@@ -20,10 +19,18 @@ function User() {
   const [stats, setStats] = useState(null);
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     const me = getCurrentUser();
-    if (!me?.playerId) return;
+    // Oturum bilgisi bozuk / eksik: sonsuz yükleme yerine hata ekranı
+    if (!me?.playerId) {
+      setError(t('profile:loadErrorSession'));
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
     Promise.all([
       api.get(`/api/Players/GetPlayerById?playerId=${me.playerId}`),
       api.get('/api/Team/GetTeamList'),
@@ -34,12 +41,33 @@ function User() {
         setTeams((t.data || []).filter((team) => (team.playerId || []).includes(me.playerId)));
         setStats(s);
       })
-      .catch((e) => message.error(apiErrorMessage(e, t('profile:loadError'))))
+      .catch((e) => setError(apiErrorMessage(e, t('profile:loadError'))))
       .finally(() => setLoading(false));
-  }, [message, t]);
+  }, [t]);
 
-  if (loading || !player) {
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (loading) {
     return <PageLoader caption={t('profile:loading')} />;
+  }
+
+  if (error || !player) {
+    return (
+      <Card>
+        <Result
+          status="warning"
+          title={t('profile:loadError')}
+          subTitle={error && error !== t('profile:loadError') ? error : t('profile:loadErrorHint')}
+          extra={
+            <Button type="primary" icon={<ReloadOutlined />} onClick={load}>
+              {t('common:actions.retry')}
+            </Button>
+          }
+        />
+      </Card>
+    );
   }
 
   return (

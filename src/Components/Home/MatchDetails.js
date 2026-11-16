@@ -44,6 +44,7 @@ import {
   RobotOutlined,
   SyncOutlined,
   TeamOutlined,
+  LockOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { Trans, useTranslation } from 'react-i18next';
@@ -58,6 +59,7 @@ import { apiErrorMessage, fullName, getCurrentUser, mediaUrl } from '../../utils
 import { usePublicParams } from '../../api/parameters';
 import MatchComments from '../Post/MatchComments';
 import InviteModal from '../Invites/InviteModal';
+import { InviteOnlyBadge } from './matchVisibility';
 import FollowButton, { PlayerLink } from '../Social/FollowButton';
 import GuestModal from './GuestModal';
 import ExternalVenueCard from './ExternalVenueCard';
@@ -615,7 +617,9 @@ function MatchDetails() {
   const awayRoster = sideRoster(d, SIDE.AWAY);
   const closed = d.isPast || d.isActive === 3;
   const canManageGuests = !!d.canManage && !closed;
-  const canJoin = !closed && !d.myStatus;
+  // Sadece davetle açık maç: davetli / takım üyesi değilsen "Katıl" yerine bilgi (davet linkiyle katılınır)
+  const lockedOut = !closed && !d.myStatus && d.hasAccess === false;
+  const canJoin = !closed && !d.myStatus && !lockedOut;
   const hoursLeft = date.diff(dayjs(), 'hour');
 
   // Sahada boş bir yere dokunulduysa { side, slot } gelir (düğmeden gelen tıklama olayı yok sayılır)
@@ -724,6 +728,14 @@ function MatchDetails() {
         {rosterCount < d.capacity ? t('match:actions.join') : t('match:actions.joinWaitlist')}
       </Button>
     );
+  } else if (lockedOut) {
+    primaryAction = (
+      <Tooltip title={t('match:visibility.lockedOutHint')}>
+        <Button size="large" icon={<LockOutlined />} disabled>
+          {t('match:visibility.lockedOut')}
+        </Button>
+      </Tooltip>
+    );
   }
 
   const hasResult = !!d.result;
@@ -739,6 +751,7 @@ function MatchDetails() {
           </Button>
           <div className="mb-match-hero__chips">
             <MatchStatusTag status={d.isActive} past={d.isPast} />
+            <InviteOnlyBadge match={d} />
             {d.repeatWeekly && (
               <span className="mb-chip">
                 <SyncOutlined /> {t('match:repeat.chip')}

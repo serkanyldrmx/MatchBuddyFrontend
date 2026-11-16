@@ -804,3 +804,16 @@
     flex-wrap: wrap;
   }
 }
+
+/* Liste altı: anlaşmalı olmayan sahada maç kur */
+.mb-venue-external-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin-top: 20px;
+  text-align: center;
+  color: var(--mb-text-2);
+  font-size: 13px;
+}
