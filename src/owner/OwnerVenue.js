@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Alert, App, Card, Col, Form, Input, InputNumber, Popconfirm, Row, Switch, Typography, Upload } from 'antd';
-import { CameraOutlined, DeleteOutlined, HomeOutlined, PictureOutlined, SaveOutlined, StarFilled, StarOutlined, UploadOutlined } from '@ant-design/icons';
+import { Alert, App, Button, Card, Col, Form, Input, InputNumber, Popconfirm, Row, Switch, Typography, Upload } from 'antd';
+import { CameraOutlined, DeleteOutlined, HomeOutlined, PictureOutlined, ReloadOutlined, SaveOutlined, StarFilled, StarOutlined, UploadOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { AMENITIES, ownerApi } from '../api/venues';
 import { useOwnerVenue } from '../layout/VenueLayout';
@@ -67,7 +67,10 @@ export default function OwnerVenue() {
   const { venueId, venue, membershipActive } = useOwnerVenue();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(true);
-  const [hidden, setHidden] = useState(false);
+  // Yükleme hatası (ağ / sunucu): kaydetme kapalı, "tekrar dene" gösterilir. Görünürlük ayrı: venueState
+  const [loadError, setLoadError] = useState(null);
+  const [venueState, setVenueState] = useState(null); // { isVisible, missing }
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [photos, setPhotos] = useState([]);
   const [initialCenter, setInitialCenter] = useState(null);
@@ -96,7 +99,8 @@ export default function OwnerVenue() {
       .venue(venueId)
       .then((d) => {
         if (!alive) return;
-        setHidden(false);
+        setLoadError(null);
+        setVenueState({ isVisible: d.isVisible !== false, missing: (d.missing || []).filter(Boolean) });
         const am = d.amenities || {};
         setInitial({
           name: d.name,
@@ -106,7 +110,6 @@ export default function OwnerVenue() {
           city: d.city,
           district: d.district,
           location: d.location,
-          cancellationPolicy: d.cancellationPolicy,
           amenities: Object.fromEntries(AMENITIES.map((a) => [a.key, Boolean(am[a.key])])),
           cleatRentalPrice: d.prices?.cleatRentalPrice ?? null,
           cameraPrice: d.prices?.cameraPrice ?? null,
@@ -114,10 +117,11 @@ export default function OwnerVenue() {
         setPhotos(d.photos || []);
         setInitialCenter(parseLocation(d.location));
       })
-      .catch(() => {
+      .catch((e) => {
         if (!alive) return;
-        // Tesis henüz görünür değilse herkese açık detay dönmez
-        setHidden(true);
+        // Owner/Venue görünürlükten bağımsız döner: buraya düşen gerçek bir hatadır (ağ, yetki, sunucu)
+        setLoadError(apiErrorMessage(e, t('facility:venue.loadFailedTitle')));
+        setVenueState(null);
         setInitial({ name: venue?.name, amenities: Object.fromEntries(AMENITIES.map((a) => [a.key, false])) });
         setPhotos(venue?.coverPhotoUrl ? [{ photoId: null, url: venue.coverPhotoUrl, isCover: true }] : []);
         setInitialCenter(null);
@@ -127,7 +131,7 @@ export default function OwnerVenue() {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [venueId]);
+  }, [venueId, attempt]);
 
   // Tesis değişince formu yeni başlangıç değerlerine sıfırla (aynı form örneği yeniden bağlanıyor)
   useEffect(() => {
@@ -152,7 +156,8 @@ export default function OwnerVenue() {
       city: v.city || null,
       district: v.district || null,
       location: v.location,
-      cancellationPolicy: v.cancellationPolicy || null,
+      // Serbest metin iptal politikası kaldırıldı: oyunculara Ayarlar'daki ücretsiz iptal süresinden üretilen metin gösterilir
+      cancellationPolicy: null,
       cleatRentalPrice: am.cleatRental ? v.cleatRentalPrice ?? null : null,
       cameraPrice: am.camera ? v.cameraPrice ?? null : null,
     };
@@ -308,19 +313,39 @@ export default function OwnerVenue() {
         icon={<HomeOutlined />}
         subtitle={t('facility:venue.subtitle')}
         extra={
-          <WriteButton type="primary" icon={<SaveOutlined />} onClick={save} loading={saving} disabled={loading || hidden}>
+          <WriteButton type="primary" icon={<SaveOutlined />} onClick={save} loading={saving} disabled={loading || Boolean(loadError)}>
             {t('common:actions.save')}
           </WriteButton>
         }
       />
 
-      {hidden && !loading && (
+      {loadError && !loading && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={t('facility:venue.loadFailedTitle')}
+          description={`${loadError} ${t('facility:venue.loadFailedDescription')}`}
+          action={
+            <Button size="small" icon={<ReloadOutlined />} onClick={() => setAttempt((n) => n + 1)}>
+              {t('facility:venue.retry')}
+            </Button>
+          }
+        />
+      )}
+      {!loadError && !loading && venueState && !venueState.isVisible && (
         <Alert
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message={t('facility:venue.loadFailedTitle')}
-          description={t('facility:venue.loadFailedDescription')}
+          message={t('facility:venue.notVisibleTitle')}
+          description={
+            venueState.missing.length
+              ? t('facility:venue.notVisibleMissing', {
+                  items: venueState.missing.map((k) => t(`owner:dashboard.missing.${k}.label`, { defaultValue: k })).join(', '),
+                })
+              : t('facility:venue.notVisibleText')
+          }
         />
       )}
 
@@ -385,16 +410,9 @@ export default function OwnerVenue() {
                 )}
               </Card>
 
-              <Card bordered={false} title={t('facility:venue.cancellationPolicy')} style={{ marginTop: 16 }}>
-                <Form.Item name="cancellationPolicy" noStyle>
-                  <Input.TextArea
-                    rows={3}
-                    maxLength={500}
-                    showCount
-                    placeholder={t('facility:venue.cancellationPolicyPlaceholder')}
-                  />
-                </Form.Item>
-              </Card>
+              <Text type="secondary" style={{ display: 'block', marginTop: 12, fontSize: 12 }}>
+                {t('facility:venue.cancellationPolicyMoved')}
+              </Text>
             </Col>
 
             <Col xs={24} xl={10}>

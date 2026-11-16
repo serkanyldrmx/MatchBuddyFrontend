@@ -407,7 +407,13 @@ export default function OwnerDashboard() {
           extra.reload(true);
         }}
       />
-      <ReservationDrawer open={Boolean(selected)} reservation={selected} onClose={() => setSelected(null)} responder={responder} />
+      <ReservationDrawer
+        open={Boolean(selected)}
+        reservation={selected}
+        onClose={() => setSelected(null)}
+        responder={responder}
+        onChanged={() => reload(true)}
+      />
       {responder.modal}
     </>
   );

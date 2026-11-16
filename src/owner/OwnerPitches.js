@@ -7,7 +7,7 @@ import { useOwnerVenue } from '../layout/VenueLayout';
 import { EmptyState, PageHeader } from '../ui';
 import { apiErrorMessage, formErrorMessage, isErrorCode } from '../utils/format';
 import { usePublicParams } from '../api/parameters';
-import { INACTIVE_TIP, WriteButton, asList, notifyOwnerChanged, useOwnerData } from './shared';
+import { WriteButton, inactiveTip, asList, notifyOwnerChanged, useOwnerData } from './shared';
 
 const { Text } = Typography;
 const range = (from, to) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
@@ -181,7 +181,7 @@ export default function OwnerPitches() {
                         ? p.isActive
                           ? t('facility:pitches.activeTooltip')
                           : t('facility:pitches.inactiveTooltip')
-                        : INACTIVE_TIP
+                        : inactiveTip()
                     }
                   >
                     <Switch

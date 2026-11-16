@@ -117,10 +117,14 @@
       "pending": "Onay bekliyor",
       "manual": "Harici rezervasyon",
       "block": "Kapalı / blok",
+      "series": "Abone (haftalık, sıradaki haftalar)",
       "open": "Açık · boş (tıklayıp rezervasyon ekleyin ya da kapatın)",
       "unpaid": "₺ Ödemesi alınmamış",
       "closed": "Çalışma saati dışı"
     },
+    "series": "Haftalık abone",
+    "seriesHint": "{{time}} · {{name}} haftalık abone: bu saat her hafta onlar için tutulur",
+    "seriesInfo": "Bu saat haftalık abone takım için tutuluyor; maçı birkaç gün önce otomatik oluşur. Tekrarı durdurmak için mevcut haftanın rezervasyon detayını açın.",
     "noPitches": "Takvimi kullanmak için önce bir saha ekleyin.",
     "addPitch": "Saha ekle",
     "seeDay": "Bu günün tüm sahalarını gör",
@@ -221,7 +225,41 @@
       "weekly": "Her hafta",
       "weeklyInfo": "Haftalık sabit rezervasyon: onayladığınız için sonraki haftalar otomatik onaylı açılır.",
       "stopRepeat": "Tekrarı durdur",
-      "repeatStopped": "Haftalık tekrar durduruldu."
+      "repeatStopped": "Haftalık tekrar durduruldu.",
+      "cancelledByVenue": "<b>İptal sebebi:</b> {{reason}}",
+      "cancelledTag": "Tesis iptal etti",
+      "lateCancelTag": "Geç iptal",
+      "lateCancelInfo": "Kurucu ücretsiz iptal süresi içinde maçtan çekildi ({{date}}).",
+      "noShowTag": "Gelmedi"
+    },
+    "cancel": {
+      "button": "Rezervasyonu iptal et",
+      "short": "İptal et",
+      "title": "Rezervasyonu iptal et",
+      "intro": "<b>{{name}}</b> rezervasyonu iptal edilecek. Kurucu ve kadrodaki oyunculara sebebiyle birlikte bildirim gider; saat yeniden rezervasyona açılır.",
+      "seriesHint": "Haftalık rezervasyonda yalnızca bu hafta iptal olur; tekrar devam eder.",
+      "reasonPlaceholder": "İptal sebebi (oyunculara iletilir)",
+      "confirm": "İptal et",
+      "done": "Rezervasyon iptal edildi; oyunculara bildirildi.",
+      "failed": "Rezervasyon iptal edilemedi.",
+      "quickReasons": {
+        "maintenance": "Sahada bakım / arıza var",
+        "weather": "Hava koşulları nedeniyle saha kullanılamıyor",
+        "event": "Tesiste özel etkinlik var"
+      }
+    },
+    "payment": {
+      "title": "Tahsilat",
+      "paid": "Ödeme alındı",
+      "unpaid": "Ödeme alınmadı",
+      "noShow": "Gelmedi",
+      "noShowHint": "Ekip gelmediyse işaretleyin; gelire sayılmaz.",
+      "beforeStart": "Tahsilat ve \"gelmedi\" işareti maç başladıktan sonra girilir.",
+      "markedPaid": "Ödeme alındı olarak işaretlendi.",
+      "markedUnpaid": "Ödeme alınmadı olarak işaretlendi.",
+      "noShowMarked": "\"Gelmedi\" olarak işaretlendi; gelire sayılmaz.",
+      "noShowCleared": "\"Gelmedi\" işareti kaldırıldı.",
+      "failed": "Güncellenemedi."
     }
   },
   "booking": {
@@ -375,7 +413,7 @@
       },
       "freeCancellationHours": {
         "label": "Ücretsiz iptal süresi",
-        "help": "Maçtan {{unit}} öncesine kadar iptal ücretsizdir. Bilgilendirme amaçlıdır; oyunculara iptal politikasıyla birlikte gösterilir."
+        "help": "Maçtan {{unit}} öncesine kadar iptal ücretsizdir; oyunculara iptal koşulu olarak gösterilir. Kurucu bu süre içinde iptal ederse size \"geç iptal\" bildirimi gelir."
       }
     }
   },

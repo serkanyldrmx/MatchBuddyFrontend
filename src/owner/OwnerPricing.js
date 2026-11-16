@@ -9,6 +9,7 @@ import { useOwnerVenue } from '../layout/VenueLayout';
 import { EmptyState, PageHeader } from '../ui';
 import { apiErrorMessage, formErrorMessage } from '../utils/format';
 import { usePublicParam } from '../api/parameters';
+import OwnerCampaigns from './OwnerCampaigns';
 import { WriteButton, asList, effectivePrice, hourLabel, hourRange, normalizeHours, notifyOwnerChanged, useOwnerData } from './shared';
 
 const { Text } = Typography;
@@ -392,6 +393,11 @@ export default function OwnerPricing() {
               </>
             )}
           </Card>
+        </Col>
+
+        {/* Geçici indirimler (eski Kampanyalar sayfası) */}
+        <Col span={24}>
+          <OwnerCampaigns embedded />
         </Col>
       </Row>
 

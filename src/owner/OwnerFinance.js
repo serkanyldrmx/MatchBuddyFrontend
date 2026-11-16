@@ -31,7 +31,7 @@ import {
   categoryMeta,
   pctFmt,
 } from './FinanceCharts';
-import { InactiveTip, WriteButton, asList, notifyOwnerChanged, useBlockPaidToggle, useOwnerData, ymd } from './shared';
+import { InactiveTip, WriteButton, asList, notifyOwnerChanged, useBlockPaidToggle, useOwnerData, useReservationPayment, ymd } from './shared';
 import './finance.css';
 
 const { Text } = Typography;
@@ -45,7 +45,8 @@ const FILTERS = [
 ];
 
 const num = (v) => Number(v) || 0;
-const isUnpaid = (t) => t.source === 'manual' && !t.isPaid;
+// Uygulama maçları da artık işletme "ödendi" işaretleyince tahsil edilmiş sayılır (oynanmış olanlar)
+const isUnpaid = (t) => (t.source === 'manual' || (t.source === 'match' && dayjs(t.date).isBefore(dayjs()))) && !t.isPaid;
 
 /** Önceki aya göre değişim yüzdesi (önceki ay 0 ise null) */
 const change = (cur, prev) => (num(prev) === 0 ? null : ((num(cur) - num(prev)) / Math.abs(num(prev))) * 100);
@@ -147,6 +148,7 @@ export default function OwnerFinance() {
     [monthKey]
   );
   const paid = useBlockPaidToggle(() => reload(true));
+  const matchPaid = useReservationPayment(() => reload(true));
 
   const f = data?.fin || {};
   const income = f.income || {};
@@ -282,6 +284,19 @@ export default function OwnerFinance() {
                 disabled={!membershipActive || tx.refId == null}
                 loading={paid.busyId === tx.refId}
                 onChange={(v) => paid.toggle(tx.refId, v)}
+              />
+            </InactiveTip>
+            {tx.isPaid ? t('finance:table.received') : t('finance:table.notReceived')}
+          </span>
+        ) : tx.source === 'match' && tx.refId != null && dayjs(tx.date).isBefore(dayjs()) ? (
+          <span className={`mb-pay-cell ${tx.isPaid ? 'is-paid' : 'is-unpaid'}`}>
+            <InactiveTip>
+              <Switch
+                size="small"
+                checked={Boolean(tx.isPaid)}
+                disabled={!membershipActive}
+                loading={matchPaid.busyId === tx.refId}
+                onChange={(v) => matchPaid.set({ matchId: tx.refId }, { isPaid: v })}
               />
             </InactiveTip>
             {tx.isPaid ? t('finance:table.received') : t('finance:table.notReceived')}

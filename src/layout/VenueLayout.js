@@ -5,8 +5,6 @@ import { useTranslation } from 'react-i18next';
 import {
   AppstoreOutlined,
   CalendarOutlined,
-  GiftOutlined,
-  MailOutlined,
   HomeOutlined,
   LogoutOutlined,
   MenuOutlined,
@@ -90,8 +88,9 @@ export default function VenueLayout() {
     }
     const loadPending = () =>
       ownerApi
+        // Sadece saati gelmemiş talepler (geçmiş olanlar arka planda otomatik düşer)
         .reservations({ stadiumId: venueId, status: 1 })
-        .then((r) => setPending((r || []).length))
+        .then((r) => setPending((r || []).filter((x) => !x.start || new Date(x.start) > new Date()).length))
         .catch(() => {});
     loadPending();
     const timer = setInterval(loadPending, 60000);
@@ -132,9 +131,8 @@ export default function VenueLayout() {
       children: [
         { key: `${BASE}/facility`, icon: <HomeOutlined />, label: t('layout:venue.menu.facility') },
         { key: `${BASE}/pitches`, icon: <BorderOutlined />, label: t('layout:venue.menu.pitches') },
+        // Geçici indirimler (kampanyalar) Fiyatlar sayfasında; e-posta merkezi işletme menüsünden kaldırıldı
         { key: `${BASE}/pricing`, icon: <TagsOutlined />, label: t('layout:venue.menu.pricing') },
-        { key: `${BASE}/campaigns`, icon: <GiftOutlined />, label: t('layout:venue.menu.campaigns') },
-        { key: `${BASE}/email`, icon: <MailOutlined />, label: t('layout:venue.menu.email') },
         { key: `${BASE}/reviews`, icon: <StarOutlined />, label: t('layout:venue.menu.reviews') },
         { key: `${BASE}/settings`, icon: <SettingOutlined />, label: t('layout:venue.menu.settings') },
       ],

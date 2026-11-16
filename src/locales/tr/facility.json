@@ -50,6 +50,8 @@
     "overnightRuleHint": "Gece yarısını aşan saatler için kuralı ertesi gün 00:00'dan başlayarak ayrıca tanımlayın."
   },
   "campaigns": {
+    "sectionTitle": "Geçici indirimler",
+    "sectionHint": "Belirli tarih ve saatlerde geçerli indirimler; oyunculara tesis sayfanızda öne çıkar. Kalıcı saat fiyatları yukarıdaki kurallarda.",
     "title": "Kampanyalar",
     "subtitle": "Sakin saatlerinizi indirimlerle doldurun; kampanyalar oyunculara tesis sayfanızda öne çıkar.",
     "everyDay": "Her gün",
@@ -167,7 +169,12 @@
     "batchSkipped_one": "{{count}} fotoğraf eklenmedi: en fazla {{max}} fotoğraf olabilir.",
     "batchSkipped_other": "{{count}} fotoğraf eklenmedi: en fazla {{max}} fotoğraf olabilir.",
     "loadFailedTitle": "Tesis bilgileri yüklenemedi",
-    "loadFailedDescription": "Kayıtlı bilgilerinizin üzerine yazılmaması için kaydetme kapatıldı. Lütfen sayfayı yenileyin; sorun sürerse MatcBuddy ile iletişime geçin.",
+    "loadFailedDescription": "Kayıtlı bilgilerinizin üzerine yazılmaması için kaydetme kapatıldı. Tekrar deneyin; sorun sürerse MatcBuddy ile iletişime geçin.",
+    "retry": "Tekrar dene",
+    "notVisibleTitle": "Tesisiniz şu an oyunculara görünmüyor",
+    "notVisibleText": "Tesis profilinizi tamamlayın; görünür olunca rezervasyon alabilirsiniz.",
+    "notVisibleMissing": "Eksikler: {{items}}. Tamamlanınca tesisiniz oyunculara görünür ve rezervasyon alabilirsiniz.",
+    "cancellationPolicyMoved": "İptal koşulu Ayarlar > Ücretsiz iptal süresinden otomatik oluşturulur ve oyunculara bu şekilde gösterilir.",
     "loading": "Tesis bilgileri yükleniyor…",
     "general": "Genel",
     "name": "Tesis adı",
