@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { App, Button, Card, Col, Descriptions, Drawer, Grid, List, Popconfirm, Row, Skeleton, Space, Tag, Typography } from 'antd';
+import { App, Button, Card, Col, Descriptions, Drawer, Grid, Input, List, Modal, Popconfirm, Row, Skeleton, Space, Tag, Typography } from 'antd';
 import { CheckOutlined, CloseOutlined, StarFilled, TeamOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/config';
@@ -25,7 +25,7 @@ export function groupTeams(rows) {
 
 /**
  * Maç detay paneli (admin). match: liste satırı, stadiumName: eşleşen halı saha adı.
- * onStatusChange(matchId, status) verilirse ve maç onay bekliyorsa "Admin olarak onayla/reddet" butonları gösterilir.
+ * onStatusChange(matchId, status, reason?) verilirse ve maç onay bekliyorsa "Admin olarak onayla/reddet" butonları gösterilir.
  * Rezervasyonları artık işletmeler onaylar; bu butonlar işletmenin kararını geçersiz kılar.
  */
 export default function MatchDetailDrawer({ match, stadiumName, open, onClose, onStatusChange, actionLoading }) {
@@ -34,6 +34,14 @@ export default function MatchDetailDrawer({ match, stadiumName, open, onClose, o
   const isPhone = Grid.useBreakpoint().md === false;
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(false);
+  // Red sebebi penceresi (sebep oyunculara gösterilir; sunucu Match.RejectReason, ≤ 200)
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+
+  useEffect(() => {
+    setRejectOpen(false);
+    setRejectReason('');
+  }, [match?.matchId]);
 
   useEffect(() => {
     if (!open || !match) return undefined;
@@ -57,18 +65,9 @@ export default function MatchDetailDrawer({ match, stadiumName, open, onClose, o
     if (!canDecide) return null;
     return (
       <Space style={{ width: '100%', justifyContent: 'flex-end' }} className={isPhone ? 'mb-admin-drawer-actions' : undefined}>
-        <Popconfirm
-          title={t('admin:shared.rejectAsAdminConfirm')}
-          description={t('admin:matchDetail.overrideWarning')}
-          okText={t('common:actions.reject')}
-          cancelText={t('common:actions.cancel')}
-          okButtonProps={{ danger: true }}
-          onConfirm={() => onStatusChange(match.matchId, 3)}
-        >
-          <Button danger icon={<CloseOutlined />} loading={actionLoading === 3}>
-            {isPhone ? t('common:actions.reject') : t('admin:shared.rejectAsAdmin')}
-          </Button>
-        </Popconfirm>
+        <Button danger icon={<CloseOutlined />} loading={actionLoading === 3} onClick={() => setRejectOpen(true)}>
+          {isPhone ? t('common:actions.reject') : t('admin:shared.rejectAsAdmin')}
+        </Button>
         <Popconfirm
           title={t('admin:shared.approveAsAdminConfirm')}
           description={t('admin:matchDetail.overrideWarning')}
@@ -84,8 +83,35 @@ export default function MatchDetailDrawer({ match, stadiumName, open, onClose, o
     );
   }, [canDecide, match, onStatusChange, actionLoading, isPhone, t]);
 
+  const rejectModal = (
+    <Modal
+      open={rejectOpen && canDecide}
+      title={t('admin:shared.rejectAsAdminConfirm')}
+      okText={t('common:actions.reject')}
+      cancelText={t('common:actions.cancel')}
+      okButtonProps={{ danger: true, disabled: !rejectReason.trim(), loading: actionLoading === 3 }}
+      onCancel={() => setRejectOpen(false)}
+      onOk={() => onStatusChange(match.matchId, 3, rejectReason.trim())}
+    >
+      <Space direction="vertical" size={8} style={{ width: '100%' }}>
+        <Text type="secondary">{t('admin:matchDetail.overrideWarning')}</Text>
+        <Text strong>{t('admin:matchDetail.rejectReasonLabel')}</Text>
+        <Input.TextArea
+          autoFocus
+          rows={3}
+          maxLength={200}
+          showCount
+          value={rejectReason}
+          placeholder={t('admin:matchDetail.rejectReasonPlaceholder')}
+          onChange={(e) => setRejectReason(e.target.value)}
+        />
+      </Space>
+    </Modal>
+  );
+
   return (
     <Drawer title={match?.matchName || t('admin:matchDetail.title')} width={520} open={open} onClose={onClose} footer={footer} destroyOnClose>
+      {rejectModal}
       {match && (
         <Space direction="vertical" size={16} style={{ width: '100%' }}>
           <Descriptions column={1} size="small" bordered labelStyle={isPhone ? { width: 110 } : undefined}>

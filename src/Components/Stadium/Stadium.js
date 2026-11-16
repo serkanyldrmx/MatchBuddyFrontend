@@ -2,16 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
-import 'leaflet-routing-machine';
 import { Alert, App, Button, Card, Col, Descriptions, Grid, Input, List, Row, Skeleton, Space, Switch, Tag, Tooltip, Typography } from 'antd';
-import { ClockCircleOutlined, EnvironmentOutlined, PlusOutlined, SearchOutlined, ShopOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, EnvironmentOutlined, SearchOutlined, ShopOutlined } from '@ant-design/icons';
 import { Trans, useTranslation } from 'react-i18next';
 import { api } from '../../api/config';
 import { adminVenuesApi } from '../../api/venues';
 import { EmptyState, PageHeader } from '../../ui';
 import { apiErrorMessage } from '../../utils/format';
-import { useThemeMode } from '../../theme/ThemeContext';
 import { MbMap, venuePin, venuePinIcon } from '../../ui/map/mapKit';
 import './StadiumAdmin.css';
 
@@ -39,34 +36,6 @@ function FlyTo({ position, zoom }) {
   return null;
 }
 
-/** Kullanıcı konumundan seçili halı sahaya rota çizer */
-function Routing({ from, to }) {
-  const map = useMap();
-  // Leaflet çizgi rengi SVG niteliğidir (CSS değişkeni çalışmaz): aktif temanın somut rengi
-  const routeColor = useThemeMode().palette.primary;
-  useEffect(() => {
-    if (!from || !to || !L.Routing) return undefined;
-    const control = L.Routing.control({
-      waypoints: [L.latLng(from[0], from[1]), L.latLng(to[0], to[1])],
-      lineOptions: { styles: [{ color: routeColor, weight: 4 }] },
-      createMarker: () => null,
-      show: false,
-      addWaypoints: false,
-      routeWhileDragging: false,
-      draggableWaypoints: false,
-      fitSelectedRoutes: false,
-    }).addTo(map);
-    return () => {
-      try {
-        map.removeControl(control);
-      } catch (e) {
-        // harita zaten kaldırılmış olabilir
-      }
-    };
-  }, [map, from, to, routeColor]);
-  return null;
-}
-
 /** Admin: halı saha listesi + harita */
 function Stadium() {
   const { t } = useTranslation();
@@ -74,7 +43,6 @@ function Stadium() {
   const navigate = useNavigate();
   const isPhone = Grid.useBreakpoint().md === false;
   const mapCardRef = useRef(null);
-  const [userPosition, setUserPosition] = useState(null);
   const [stadiums, setStadiums] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
@@ -83,12 +51,6 @@ function Stadium() {
   const [listedBusy, setListedBusy] = useState(null);
 
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => setUserPosition([pos.coords.latitude, pos.coords.longitude]),
-        () => {}
-      );
-    }
     api
       .get('/api/Stadium/GetStadiumList')
       .then((r) =>
@@ -149,7 +111,6 @@ function Stadium() {
   }, [stadiums, search]);
 
   const selected = stadiums.find((s) => s.stadiumId === selectedId) || null;
-  const initialCenter = userPosition || DEFAULT_CENTER;
 
   return (
     <>
@@ -157,11 +118,6 @@ function Stadium() {
         title={t('venues:stadium.list.title')}
         subtitle={t('venues:stadium.list.subtitle')}
         icon={<EnvironmentOutlined />}
-        extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/adminPanel/stadiums/new')}>
-            {t('venues:stadium.list.add')}
-          </Button>
-        }
       />
       <Alert
         type="info"
@@ -236,18 +192,9 @@ function Stadium() {
         <Col xs={24} lg={15}>
           <Space direction="vertical" size={16} style={{ width: '100%' }}>
             <Card bordered={false} styles={{ body: { padding: 8 } }} ref={mapCardRef}>
-              <MbMap
-                center={initialCenter}
-                zoom={userPosition ? 13 : 6}
-                className="mb-map"
-                userLocation={userPosition ? { latlng: userPosition } : null}
-                onLocate={(loc) => setUserPosition(loc.latlng)}
-              >
-                {selected?.coords ? (
-                  <FlyTo position={selected.coords} zoom={15} />
-                ) : (
-                  userPosition && <FlyTo position={userPosition} zoom={12} />
-                )}
+              {/* Yönetim haritası: konum izni istenmez, yol tarifi çizilmez */}
+              <MbMap center={DEFAULT_CENTER} zoom={6} className="mb-map" locate={false}>
+                {selected?.coords && <FlyTo position={selected.coords} zoom={15} />}
                 {stadiums
                   .filter((s) => s.coords)
                   .map((s) => (
@@ -268,7 +215,6 @@ function Stadium() {
                       </Popup>
                     </Marker>
                   ))}
-                {userPosition && selected?.coords && <Routing from={userPosition} to={selected.coords} />}
               </MbMap>
             </Card>
             <Card bordered={false} title={t('venues:stadium.list.selectedTitle')}>

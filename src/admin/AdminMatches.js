@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { App, Button, Card, Grid, Input, Popconfirm, Segmented, Select, Space, Table, Tooltip, Typography } from 'antd';
 import { CalendarOutlined, DeleteOutlined, EyeOutlined, HeartOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +28,16 @@ export default function AdminMatches() {
   const { t } = useTranslation();
   const isPhone = Grid.useBreakpoint().md === false;
   const { matches, setMatches, stadiums, stadiumNames, loading, reload } = useAdminData();
-  const [view, setView] = useState('all');
+  // Görünüm adres çubuğunda: /adminPanel/matches?view=pending (menüdeki "Onay bekleyenler" ve üst bar simgesi buraya gelir)
+  const [searchParams, setSearchParams] = useSearchParams();
+  const viewParam = searchParams.get('view');
+  const view = FILTERS[viewParam] ? viewParam : 'all';
+  const setView = (v) => {
+    const next = new URLSearchParams(searchParams);
+    if (v === 'all') next.delete('view');
+    else next.set('view', v);
+    setSearchParams(next, { replace: true });
+  };
   const [search, setSearch] = useState('');
   const [stadiumId, setStadiumId] = useState();
   const [selected, setSelected] = useState(null);
@@ -64,12 +74,15 @@ export default function AdminMatches() {
     }
   };
 
-  const updateStatus = async (matchId, status) => {
+  // Red: sebep sunucuda Match.RejectReason'a yazılır ve oyunculara gösterilir
+  const updateStatus = async (matchId, status, reason) => {
     setBusy(status);
     try {
-      await api.post('/api/Match/MatchStatusUpdate', { matchId, status });
+      await api.post('/api/Match/MatchStatusUpdate', { matchId, status, ...(status === 3 && reason ? { reason } : {}) });
       message.success(status === 2 ? t('admin:shared.approvedAsAdmin') : t('admin:shared.rejectedAsAdmin'));
-      setMatches((list) => list.map((m) => (m.matchId === matchId ? { ...m, isActive: status } : m)));
+      setMatches((list) =>
+        list.map((m) => (m.matchId === matchId ? { ...m, isActive: status, ...(status === 3 ? { rejectReason: reason } : {}) } : m))
+      );
       setSelected(null);
       window.dispatchEvent(new Event(RESERVATIONS_CHANGED));
     } catch (e) {
