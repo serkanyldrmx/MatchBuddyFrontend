@@ -7,12 +7,12 @@ import {
   CalendarOutlined,
   ControlOutlined,
   EnvironmentOutlined,
-  InfoCircleOutlined,
   LogoutOutlined,
   MailOutlined,
   MenuOutlined,
-  PlusCircleOutlined,
+  MessageOutlined,
   ScheduleOutlined,
+  TeamOutlined,
   WarningOutlined,
   ShopOutlined,
   SolutionOutlined,
@@ -26,15 +26,35 @@ import { Brand, useAppBodyClass, useCurrentUser } from './AppLayout';
 import { themeMenuItem } from '../theme/ThemeSwitch';
 import './layout.css';
 import useEdgeSwipe from './useEdgeSwipe';
+import { selectedMenuKey } from './adminMenu';
 import { bizAppsApi } from '../admin/BusinessApplications';
+import { adminContactApi, CONTACT_CHANGED } from '../api/contact';
 
 const { Sider, Header, Content } = Layout;
 const { Text } = Typography;
 export const RESERVATIONS_CHANGED = 'mb:reservations-changed';
 
 const BASE = '/adminPanel';
+/** Onay bekleyen rezervasyonlar: Tüm Maçlar ekranının "Onay bekleyen" görünümü */
+export const PENDING_MATCHES_PATH = `${BASE}/matches?view=pending`;
 
-/** Bekleyen (onay bekleyen ve tarihi geçmemiş) rezervasyon sayısı */
+/** Okunmamış iletişim mesajı sayısı (menü rozeti) */
+function useUnreadContact() {
+  const { pathname } = useLocation();
+  const [count, setCount] = useState(0);
+  const load = useCallback(() => {
+    adminContactApi.unhandledCount().then(setCount).catch(() => {});
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load, pathname]);
+  useEffect(() => {
+    window.addEventListener(CONTACT_CHANGED, load);
+    return () => window.removeEventListener(CONTACT_CHANGED, load);
+  }, [load]);
+  return count;
+}
+
 /** Bekleyen işletme başvurusu sayısı (menü rozeti) */
 function useNewApplications() {
   const { pathname } = useLocation();
@@ -45,6 +65,7 @@ function useNewApplications() {
   return count;
 }
 
+/** Bekleyen (onay bekleyen ve tarihi geçmemiş) rezervasyon sayısı */
 function usePendingCount() {
   const [count, setCount] = useState(0);
   const load = useCallback(() => {
@@ -73,6 +94,7 @@ export default function AdminLayout() {
   useAppBodyClass();
   const pending = usePendingCount();
   const newApps = useNewApplications();
+  const unreadContact = useUnreadContact();
   const { t } = useTranslation();
 
   useEffect(() => setMobileNavOpen(false), [location.pathname]);
@@ -82,16 +104,26 @@ export default function AdminLayout() {
   const items = [
     { key: BASE, icon: <AppstoreOutlined />, label: t('layout:admin.menu.overview') },
     {
-      key: `${BASE}/reservations`,
+      key: PENDING_MATCHES_PATH,
       icon: <ScheduleOutlined />,
       label: (
         <span className="mb-menu-badge">
-          {t('layout:admin.menu.reservations')} <Badge count={pending} size="small" />
+          {t('layout:admin.menu.pending')} <Badge count={pending} size="small" />
         </span>
       ),
     },
     { key: `${BASE}/matches`, icon: <CalendarOutlined />, label: t('layout:admin.menu.matches') },
+    { key: `${BASE}/users`, icon: <TeamOutlined />, label: t('layout:admin.menu.users') },
     { key: `${BASE}/reports`, icon: <WarningOutlined />, label: t('layout:admin.menu.reports') },
+    {
+      key: `${BASE}/contact-messages`,
+      icon: <MessageOutlined />,
+      label: (
+        <span className="mb-menu-badge">
+          {t('layout:admin.menu.contactMessages')} <Badge count={unreadContact} size="small" />
+        </span>
+      ),
+    },
     { key: `${BASE}/businesses`, icon: <ShopOutlined />, label: t('layout:admin.menu.businesses') },
     {
       key: `${BASE}/applications`,
@@ -109,27 +141,11 @@ export default function AdminLayout() {
     {
       type: 'group',
       label: t('layout:admin.menu.venuesGroup'),
-      children: [
-        { key: `${BASE}/stadiums`, icon: <EnvironmentOutlined />, label: t('layout:admin.menu.venueList') },
-        { key: `${BASE}/stadiums/new`, icon: <PlusCircleOutlined />, label: t('layout:admin.menu.venueAdd') },
-      ],
-    },
-    {
-      type: 'group',
-      label: t('layout:admin.menu.corporateGroup'),
-      children: [
-        { key: `${BASE}/about`, icon: <InfoCircleOutlined />, label: t('layout:admin.menu.about') },
-        { key: `${BASE}/contact`, icon: <MailOutlined />, label: t('layout:admin.menu.contact') },
-      ],
+      children: [{ key: `${BASE}/stadiums`, icon: <EnvironmentOutlined />, label: t('layout:admin.menu.venueList') }],
     },
   ];
 
-  // En uzun eşleşen menü anahtarı seçili olur
-  const allKeys = [BASE, `${BASE}/reservations`, `${BASE}/matches`, `${BASE}/reports`, `${BASE}/businesses`, `${BASE}/osm`, `${BASE}/leads`, `${BASE}/parameters`, `${BASE}/stadiums`, `${BASE}/stadiums/new`, `${BASE}/about`, `${BASE}/contact`];
-  const path = location.pathname.replace(/\/$/, '');
-  const selected = allKeys
-    .filter((k) => path.toLowerCase() === k.toLowerCase() || path.toLowerCase().startsWith(`${k.toLowerCase()}/`))
-    .sort((a, b) => b.length - a.length)[0] || BASE;
+  const selected = selectedMenuKey(items, location.pathname, location.search, BASE);
 
   const brand = <Brand to={BASE} badge={t('layout:admin.badge')} />;
 
@@ -198,7 +214,7 @@ export default function AdminLayout() {
                 <Button
                   className="mb-icon-btn"
                   icon={<ScheduleOutlined />}
-                  onClick={() => navigate(`${BASE}/reservations`)}
+                  onClick={() => navigate(PENDING_MATCHES_PATH)}
                   aria-label={t('layout:admin.reservationsAria')}
                 />
               </Badge>

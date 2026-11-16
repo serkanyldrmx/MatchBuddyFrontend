@@ -175,7 +175,7 @@ export default function AdminDashboard() {
             className="mb-admin-card-wrap"
             title={t('admin:dashboard.pendingTitle')}
             extra={
-              <Button type="link" onClick={() => navigate('/adminPanel/reservations')}>
+              <Button type="link" onClick={() => navigate('/adminPanel/matches?view=pending')}>
                 {t('admin:dashboard.seeAll')} <RightOutlined />
               </Button>
             }
@@ -189,7 +189,7 @@ export default function AdminDashboard() {
               pagination={false}
               scroll={{ x: 560 }}
               onRow={() => ({
-                onClick: () => navigate('/adminPanel/reservations'),
+                onClick: () => navigate('/adminPanel/matches?view=pending'),
                 style: { cursor: 'pointer' },
               })}
               locale={{ emptyText: <EmptyState description={t('admin:dashboard.pendingEmpty')} /> }}

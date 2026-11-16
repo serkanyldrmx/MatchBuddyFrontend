@@ -50,24 +50,22 @@
     "badge": "Admin",
     "role": "Yönetici",
     "pendingTooltip": "Onay bekleyen rezervasyonlar",
-    "reservationsAria": "Rezervasyonlar",
+    "reservationsAria": "Onay bekleyen rezervasyonlar",
     "menu": {
       "overview": "Genel Bakış",
-      "reservations": "Rezervasyonlar",
       "matches": "Tüm Maçlar",
       "reports": "Şikayetler",
       "businesses": "İşletmeler",
       "osm": "Aday Tesis Bul",
       "venuesGroup": "Halı Sahalar",
       "venueList": "Halı Saha Listesi",
-      "venueAdd": "Halı Saha Ekle",
-      "corporateGroup": "Kurumsal",
-      "about": "Hakkımızda",
-      "contact": "İletişim",
       "parameters": "Parametreler",
       "leads": "Satış Fırsatları",
       "applications": "İşletme başvuruları",
-      "email": "E-posta merkezi"
+      "email": "E-posta merkezi",
+      "pending": "Onay Bekleyenler",
+      "users": "Kullanıcılar",
+      "contactMessages": "Mesajlar / İletişim"
     }
   },
   "venue": {

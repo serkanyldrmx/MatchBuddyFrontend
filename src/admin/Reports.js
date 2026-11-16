@@ -1,20 +1,27 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { App, Badge, Button, Card, Popconfirm, Segmented, Space, Table, Tooltip, Typography } from 'antd';
-import { CheckOutlined, FlagOutlined, ReloadOutlined } from '@ant-design/icons';
+import { App, Badge, Button, Card, Form, Input, Modal, Radio, Segmented, Space, Table, Tag, Tooltip, Typography } from 'antd';
+import { CheckOutlined, ExportOutlined, FlagOutlined, ReloadOutlined, StopOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { adminSocialApi, REPORT_REASONS } from '../api/social';
+import { moderationApi, RESOLUTION_ACTION } from '../api/moderation';
 import i18n from '../i18n';
 import { EmptyState, PageHeader, PlayerAvatar } from '../ui';
 import { apiErrorMessage, formatDateTime, fromNow, fullName } from '../utils/format';
+import BanUserModal, { BAN_REASON_MAX } from './BanUserModal';
+import { BanTag, profileUrl } from './Users';
 
 const { Text } = Typography;
 
 const reasonLabel = (value) => REPORT_REASONS.find((r) => r.value === value)?.label || value || '-';
 
-function PlayerCell({ player, count }) {
+// Sunucu: ReportResolutionActions (0 işlem yok, 1 uyarı, 2 engel)
+const ACTION_KEYS = { 0: 'none', 1: 'warn', 2: 'ban' };
+const ACTION_COLORS = { 0: 'default', 1: 'orange', 2: 'red' };
+
+function PlayerCell({ player, count, children }) {
   const { t } = useTranslation();
   return (
-    <Space size={10}>
+    <Space size={10} align="start">
       <Badge
         count={count}
         size="small"
@@ -30,19 +37,68 @@ function PlayerCell({ player, count }) {
             @{player.userName}
           </Text>
         )}
+        {children}
       </Space>
     </Space>
   );
 }
 
-/** Oyuncu şikayetleri */
+/** Şikayeti not ve işlemle (yok / uyarı) sonuçlandırma penceresi */
+function ResolveModal({ report, onCancel, onSubmit }) {
+  const { t } = useTranslation();
+  const [form] = Form.useForm();
+  const [saving, setSaving] = useState(false);
+
+  const submit = async () => {
+    const values = await form.validateFields();
+    setSaving(true);
+    try {
+      await onSubmit({ note: values.note?.trim() || null, action: values.action });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal
+      open={Boolean(report)}
+      title={t('admin:reports.resolveTitle')}
+      okText={t('admin:reports.markResolved')}
+      okButtonProps={{ loading: saving }}
+      cancelText={t('common:actions.cancel')}
+      onOk={submit}
+      onCancel={onCancel}
+      destroyOnClose
+    >
+      <Form form={form} layout="vertical" preserve={false} initialValues={{ action: RESOLUTION_ACTION.NONE, note: '' }}>
+        <Form.Item name="action" label={t('admin:reports.actionLabel')}>
+          <Radio.Group>
+            <Radio value={RESOLUTION_ACTION.NONE}>{t('admin:reports.actions.none')}</Radio>
+            <Radio value={RESOLUTION_ACTION.WARN}>{t('admin:reports.actions.warn')}</Radio>
+          </Radio.Group>
+        </Form.Item>
+        <Form.Item
+          name="note"
+          label={t('admin:reports.noteLabel')}
+          extra={t('admin:reports.noteHint')}
+          rules={[{ max: BAN_REASON_MAX, message: t('admin:users.ban.reasonTooLong', { max: BAN_REASON_MAX }) }]}
+        >
+          <Input.TextArea rows={3} maxLength={BAN_REASON_MAX} showCount />
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+}
+
+/** Oyuncu şikayetleri: not ile sonuçlandır, kullanıcıyı engelle, profili gör */
 export default function Reports() {
   const { message } = App.useApp();
   const { t } = useTranslation();
   const [status, setStatus] = useState(0);
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(null);
+  const [resolving, setResolving] = useState(null);
+  const [banning, setBanning] = useState(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -57,24 +113,31 @@ export default function Reports() {
     load();
   }, [load]);
 
-  const resolve = async (reportId) => {
-    setBusy(reportId);
+  const resolve = async (report, body, successText) => {
     try {
-      await adminSocialApi.resolve(reportId);
-      message.success(t('admin:reports.resolved'));
-      setReports((list) => list.filter((r) => r.reportId !== reportId));
+      await moderationApi.resolveReport({ reportId: report.reportId, ...body });
+      message.success(successText);
+      setResolving(null);
+      setBanning(null);
+      load();
     } catch (e) {
       message.error(apiErrorMessage(e, t('admin:reports.updateFailed')));
-    } finally {
-      setBusy(null);
     }
   };
+
+  // "Kullanıcıyı engelle": şikayet engel ile sonuçlanır, şikayet edilen kullanıcının oturumları kapanır
+  const banFromReport = ({ until, reason }) =>
+    resolve(banning, { action: RESOLUTION_ACTION.BAN, banUntil: until, banReason: reason, note: reason }, t('admin:reports.bannedOk'));
 
   const columns = [
     {
       title: t('admin:reports.columns.reported'),
       key: 'reported',
-      render: (_, r) => <PlayerCell player={r.reported} count={r.reportedCount} />,
+      render: (_, r) => (
+        <PlayerCell player={r.reported} count={r.reportedCount}>
+          {r.reportedIsBanned && <BanTag until={r.reportedBannedUntil} />}
+        </PlayerCell>
+      ),
     },
     {
       title: t('admin:reports.columns.reporter'),
@@ -111,27 +174,62 @@ export default function Reports() {
         </Tooltip>
       ),
     },
-    ...(status === 0
+    ...(status === 1
       ? [
           {
-            title: t('admin:reports.columns.action'),
-            key: 'actions',
-            align: 'right',
+            title: t('admin:reports.columns.resolution'),
+            key: 'resolution',
             render: (_, r) => (
-              <Popconfirm
-                title={t('admin:reports.resolveConfirm')}
-                okText={t('admin:reports.mark')}
-                cancelText={t('common:actions.cancel')}
-                onConfirm={() => resolve(r.reportId)}
-              >
-                <Button size="small" type="primary" icon={<CheckOutlined />} loading={busy === r.reportId}>
-                  {t('admin:reports.markResolved')}
-                </Button>
-              </Popconfirm>
+              <Space direction="vertical" size={2}>
+                <Tag color={ACTION_COLORS[r.resolutionAction] || 'default'}>
+                  {t(`admin:reports.actions.${ACTION_KEYS[r.resolutionAction] || 'none'}`)}
+                </Tag>
+                {r.resolutionNote && (
+                  <Text type="secondary" ellipsis={{ tooltip: r.resolutionNote }} style={{ maxWidth: 240, fontSize: 12 }}>
+                    {r.resolutionNote}
+                  </Text>
+                )}
+                {(r.resolvedBy || r.resolvedAt) && (
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    {[r.resolvedBy && fullName(r.resolvedBy), r.resolvedAt && formatDateTime(r.resolvedAt)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Text>
+                )}
+              </Space>
             ),
           },
         ]
       : []),
+    {
+      title: t('admin:reports.columns.action'),
+      key: 'actions',
+      align: 'right',
+      render: (_, r) => (
+        <Space size={4} wrap style={{ justifyContent: 'flex-end' }}>
+          <Tooltip title={t('admin:reports.viewProfile')}>
+            <Button
+              size="small"
+              icon={<ExportOutlined />}
+              href={profileUrl(r.reported?.playerId)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t('admin:reports.viewProfile')}
+            />
+          </Tooltip>
+          {status === 0 && !r.reportedIsBanned && r.reported?.role !== 1 && (
+            <Button size="small" danger icon={<StopOutlined />} onClick={() => setBanning(r)}>
+              {t('admin:reports.banUser')}
+            </Button>
+          )}
+          {status === 0 && (
+            <Button size="small" type="primary" icon={<CheckOutlined />} onClick={() => setResolving(r)}>
+              {t('admin:reports.resolve')}
+            </Button>
+          )}
+        </Space>
+      ),
+    },
   ];
 
   return (
@@ -168,7 +266,7 @@ export default function Reports() {
           columns={columns}
           dataSource={reports}
           loading={loading}
-          scroll={{ x: 960 }}
+          scroll={{ x: 1100 }}
           pagination={{ pageSize: 10, hideOnSinglePage: true }}
           locale={{
             emptyText: (
@@ -179,6 +277,18 @@ export default function Reports() {
           }}
         />
       </Card>
+      <ResolveModal
+        report={resolving}
+        onCancel={() => setResolving(null)}
+        onSubmit={(body) => resolve(resolving, body, t('admin:reports.resolved'))}
+      />
+      <BanUserModal
+        open={Boolean(banning)}
+        player={banning?.reported}
+        defaultReason={banning ? reasonLabel(banning.reason) : ''}
+        onCancel={() => setBanning(null)}
+        onSubmit={banFromReport}
+      />
     </>
   );
 }

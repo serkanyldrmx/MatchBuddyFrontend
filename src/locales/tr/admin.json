@@ -104,7 +104,9 @@
     "recording": "Maç kaydı",
     "vs": "vs",
     "noTeams": "Bu maça ait takım bilgisi yok",
-    "noPlayers": "Oyuncu yok"
+    "noPlayers": "Oyuncu yok",
+    "rejectReasonLabel": "Red sebebi",
+    "rejectReasonPlaceholder": "Oyunculara gösterilecek kısa açıklama (ör. saha o saatte bakımda)"
   },
   "reports": {
     "totalCount_one": "Toplam {{count}} şikayet",
@@ -118,10 +120,9 @@
       "reason": "Sebep",
       "details": "Detay",
       "date": "Tarih",
-      "action": "İşlem"
+      "action": "İşlem",
+      "resolution": "Sonuç"
     },
-    "resolveConfirm": "İncelendi olarak işaretlensin mi?",
-    "mark": "İşaretle",
     "markResolved": "İncelendi olarak işaretle",
     "title": "Şikayetler",
     "subtitle": "Oyuncuların birbirleri hakkında gönderdiği şikayetler",
@@ -131,24 +132,20 @@
       "resolved": "İncelenenler"
     },
     "emptyNew": "Yeni şikayet yok",
-    "emptyResolved": "İncelenmiş şikayet yok"
-  },
-  "reservations": {
-    "teamsLine": "{{home}} vs {{away}}",
-    "durationShort": " · {{count}} dk",
-    "waiting": "Bekleme süresi",
-    "createdAt": "Oluşturulma: {{date}} {{time}}",
-    "title": "Rezervasyonlar",
-    "subtitle": "İşletme onayı bekleyen talepler",
-    "alertMessage": "Rezervasyon talepleri artık tesis işletmeleri tarafından onaylanır.",
-    "alertDescription": "Bu ekran izleme amaçlıdır. Admin onayı/reddi yalnızca istisnai durumlarda işletmenin kararını geçersiz kılmak için kullanılmalıdır.",
-    "tabs": {
-      "upcoming": "Bekleyenler ({{count}})",
-      "expired": "Tarihi geçenler ({{count}})",
-      "all": "Tümü ({{count}})"
+    "emptyResolved": "İncelenmiş şikayet yok",
+    "resolve": "Sonuçlandır",
+    "resolveTitle": "Şikayeti sonuçlandır",
+    "actionLabel": "Yapılan işlem",
+    "actions": {
+      "none": "İşlem yok",
+      "warn": "Uyarıldı",
+      "ban": "Engellendi"
     },
-    "searchPlaceholder": "Maç, tesis veya kurucu ara",
-    "empty": "İşletme onayı bekleyen talep yok"
+    "noteLabel": "Not",
+    "noteHint": "Yalnızca yöneticiler görür. Neye karar verdiğinizi kısaca yazın.",
+    "banUser": "Kullanıcıyı engelle",
+    "bannedOk": "Kullanıcı engellendi ve şikayet sonuçlandırıldı.",
+    "viewProfile": "Profili gör"
   },
   "parameters": {
     "title": "Parametreler",
@@ -270,5 +267,84 @@
     "loadError": "Başvurular yüklenemedi.",
     "saveError": "Kaydedilemedi.",
     "reload": "Yenile"
+  },
+  "users": {
+    "title": "Kullanıcılar",
+    "subtitle": "Kullanıcıları arayın, şikayetlerini görün, gerekirse engelleyin",
+    "searchPlaceholder": "Ad, kullanıcı adı veya e-posta",
+    "tabs": {
+      "all": "Tümü",
+      "banned": "Engelliler"
+    },
+    "columns": {
+      "user": "Kullanıcı",
+      "email": "E-posta",
+      "role": "Rol",
+      "reports": "Şikayet",
+      "status": "Durum",
+      "actions": "İşlemler"
+    },
+    "roles": {
+      "player": "Oyuncu",
+      "admin": "Yönetici",
+      "owner": "İşletme"
+    },
+    "unverified": "Doğrulanmadı",
+    "active": "Aktif",
+    "bannedForever": "Süresiz engelli",
+    "bannedUntil": "Engelli · {{date}}",
+    "reportsTooltip": "Toplam {{count}} şikayet, {{open}} tanesi incelenmedi",
+    "viewProfile": "Profili gör",
+    "unban": "Engeli kaldır",
+    "unbanConfirm": "Kullanıcının engeli kaldırılsın mı?",
+    "bannedOk": "Kullanıcı engellendi; açık oturumları kapatıldı.",
+    "unbannedOk": "Kullanıcının engeli kaldırıldı.",
+    "banFailed": "Kullanıcı engellenemedi.",
+    "unbanFailed": "Engel kaldırılamadı.",
+    "loadFailed": "Kullanıcılar yüklenemedi.",
+    "empty": "Aramaya uygun kullanıcı yok",
+    "total_one": "{{count}} kullanıcı",
+    "total_other": "{{count}} kullanıcı",
+    "ban": {
+      "button": "Engelle",
+      "title": "Kullanıcıyı engelle",
+      "submit": "Engelle",
+      "duration": "Süre",
+      "durations": {
+        "1": "1 gün",
+        "3": "3 gün",
+        "7": "1 hafta",
+        "30": "30 gün",
+        "forever": "Süresiz",
+        "custom": "Tarih seç"
+      },
+      "until": "Bitiş tarihi",
+      "untilRequired": "Bitiş tarihi seçin.",
+      "reason": "Sebep",
+      "reasonHint": "Yalnızca yöneticiler görür.",
+      "reasonTooLong": "En fazla {{max}} karakter.",
+      "sessionsNote": "Engellenen kullanıcı giriş yapamaz; açık oturumları hemen kapatılır."
+    }
+  },
+  "contactMessages": {
+    "title": "Mesajlar / İletişim",
+    "subtitle": "İletişim formundan gelen mesajlar",
+    "tabs": {
+      "unread": "Okunmamış",
+      "handled": "İlgilenilenler",
+      "all": "Tümü"
+    },
+    "new": "Yeni",
+    "noSubject": "(Konu yok)",
+    "member": "Üye",
+    "more": "Devamı",
+    "reply": "Yanıtla",
+    "replyPrefix": "Ynt:",
+    "markHandled": "İlgilenildi",
+    "markUnread": "Okunmadı yap",
+    "loadFailed": "Mesajlar yüklenemedi.",
+    "updateFailed": "Mesaj güncellenemedi.",
+    "emptyUnread": "Okunmamış mesaj yok",
+    "empty": "Mesaj yok"
   }
 }
