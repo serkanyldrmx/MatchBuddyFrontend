@@ -10,6 +10,7 @@ import {
   ReloadOutlined,
   ScheduleOutlined,
   SearchOutlined,
+  StopOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { formatPrice, ownerApi } from '../api/venues';
@@ -30,6 +31,8 @@ import {
   normalizeBlock,
   useBlockPaidToggle,
   useOwnerData,
+  useReservationCanceller,
+  useReservationPayment,
   useReservationResponder,
   ymd,
 } from './shared';
@@ -87,6 +90,8 @@ export default function OwnerReservations() {
     setSelected(null);
     reload(true);
   });
+  const canceller = useReservationCanceller(() => reload(true));
+  const payment = useReservationPayment(() => reload(true));
 
   const list = useMemo(() => asList(data), [data]);
   const manualRows = useMemo(() => {
@@ -317,6 +322,8 @@ export default function OwnerReservations() {
         <Space direction="vertical" size={2}>
           <MatchStatusTag status={r.status} past={isPastStart(r) && r.status === 2} />
           {r.status === 1 && isPastStart(r) && <Tag color="volcano">{t('owner:reservations.expired')}</Tag>}
+          {r.cancelledAt && <Tag color="red">{t('owner:reservations.drawer.cancelledTag')}</Tag>}
+          {r.lateCancelledAt && <Tag color="orange">{t('owner:reservations.drawer.lateCancelTag')}</Tag>}
           {r.status === 3 && r.rejectReason && (
             <Text type="secondary" ellipsis style={{ maxWidth: 180, fontSize: 12 }}>
               {r.rejectReason}
@@ -325,6 +332,43 @@ export default function OwnerReservations() {
         </Space>
       ),
     },
+    // Geçmiş (oynanmış) onaylı maçlar: tahsilat ve gelmedi işareti (finans buna göre sayar)
+    ...(view === 'past'
+      ? [
+          {
+            title: t('owner:reservations.payment.title'),
+            key: 'payment',
+            render: (_, r) => (
+              <Space direction="vertical" size={4} onClick={(e) => e.stopPropagation()}>
+                <span className={`mb-pay-cell ${r.isPaid ? 'is-paid' : 'is-unpaid'}`}>
+                  <InactiveTip>
+                    <Switch
+                      size="small"
+                      checked={Boolean(r.isPaid)}
+                      disabled={!membershipActive || r.noShow}
+                      loading={payment.busyId === r.matchId}
+                      onChange={(v) => payment.set(r, { isPaid: v })}
+                    />
+                  </InactiveTip>
+                  {r.isPaid ? t('owner:reservations.payment.paid') : t('owner:reservations.payment.unpaid')}
+                </span>
+                <span className="mb-pay-cell">
+                  <InactiveTip>
+                    <Switch
+                      size="small"
+                      checked={Boolean(r.noShow)}
+                      disabled={!membershipActive}
+                      loading={payment.busyId === r.matchId}
+                      onChange={(v) => payment.set(r, { noShow: v })}
+                    />
+                  </InactiveTip>
+                  {t('owner:reservations.payment.noShow')}
+                </span>
+              </Space>
+            ),
+          },
+        ]
+      : []),
     {
       title: '',
       key: 'actions',
@@ -336,6 +380,17 @@ export default function OwnerReservations() {
             <Tooltip title={t('owner:reservations.sendMessage')}>
               <Button size="small" icon={<MessageOutlined />} onClick={() => openMessages({ type: 'user', data: r.creator })} />
             </Tooltip>
+          )}
+          {r.status === 2 && !isPastStart(r) && (
+            <WriteButton
+              size="small"
+              danger
+              icon={<StopOutlined />}
+              onClick={() => canceller.cancel(r)}
+              loading={canceller.busyId === r.matchId}
+            >
+              {t('owner:reservations.cancel.short')}
+            </WriteButton>
           )}
           {r.status === 1 && !isPastStart(r) && (
             <>
@@ -487,8 +542,15 @@ export default function OwnerReservations() {
           reload(true);
         }}
       />
-      <ReservationDrawer open={Boolean(selected)} reservation={selected} onClose={() => setSelected(null)} responder={responder} />
+      <ReservationDrawer
+        open={Boolean(selected)}
+        reservation={selected}
+        onClose={() => setSelected(null)}
+        responder={responder}
+        onChanged={() => reload(true)}
+      />
       {responder.modal}
+      {canceller.modal}
     </SwipeTabs>
   );
 }

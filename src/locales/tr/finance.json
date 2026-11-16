@@ -74,9 +74,9 @@
     "categories_one": "{{count}} kategori",
     "categories_other": "{{count}} kategori",
     "margin": "Kâr marjı <b>{{value}}</b>",
-    "unpaidTitle": "Ödemesi alınmamış harici rezervasyonları göster",
-    "unpaidList_one": "{{count}} harici rezervasyon · listele →",
-    "unpaidList_other": "{{count}} harici rezervasyon · listele →",
+    "unpaidTitle": "Ödemesi alınmamış rezervasyonları göster",
+    "unpaidList_one": "{{count}} rezervasyon · listele →",
+    "unpaidList_other": "{{count}} rezervasyon · listele →",
     "noPending": "Bekleyen ödeme yok",
     "expected": "Beklenen gelir",
     "expectedHint": "Henüz oynanmamış onaylı maçlar ve harici rezervasyonlar"

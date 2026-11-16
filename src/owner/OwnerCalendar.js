@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { Alert, App, Button, Card, DatePicker, Grid, Segmented, Select, Skeleton, Space, Tooltip } from 'antd';
-import { CalendarOutlined, LeftOutlined, LockOutlined, PlusOutlined, ReloadOutlined, RightOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { CalendarOutlined, LeftOutlined, LockOutlined, PlusOutlined, ReloadOutlined, RightOutlined, SyncOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { BLOCK_KIND, DAYS_SHORT, contractDayIndex, formatPrice, ownerApi } from '../api/venues';
 import { useOwnerVenue } from '../layout/VenueLayout';
@@ -126,7 +126,14 @@ export default function OwnerCalendar() {
     const names = new Map(pitches.map((p) => [p.pitchId, p.name]));
     return asList(data?.items)
       .filter((it) => !(isMatchItem(it) && it.status === 3))
-      .map((it) => (isMatchItem(it) ? { ...it, isMatch: true } : normalizeBlock(it, names.get(it.pitchId))));
+      // series: abone takımın henüz oluşmamış haftası (saat başkasına verilmez)
+      .map((it) =>
+        it.kind === 'series'
+          ? { ...it, isSeries: true }
+          : isMatchItem(it)
+            ? { ...it, isMatch: true }
+            : normalizeBlock(it, names.get(it.pitchId))
+      );
   }, [data, pitches]);
 
   /** Bir sütuna düşen öğeler (dakika ofsetleriyle) */
@@ -326,6 +333,7 @@ export default function OwnerCalendar() {
           <span className="is-approved">{t('owner:calendar.legend.approved')}</span>
           <span className="is-pending">{t('owner:calendar.legend.pending')}</span>
           <span className="is-manual">{t('owner:calendar.legend.manual')}</span>
+          <span className="is-series">{t('owner:calendar.legend.series')}</span>
           <span className="is-block">{t('owner:calendar.legend.block')}</span>
           <span className="is-open">{t('owner:calendar.legend.open')}</span>
           <span className="is-unpaid">{t('owner:calendar.legend.unpaid')}</span>
@@ -406,6 +414,26 @@ export default function OwnerCalendar() {
                       const top = ((s - gridStart) / SLOT) * rowH;
                       const height = Math.max(((e - s) / SLOT) * rowH - 3, 18);
                       const time = `${dayjs(it.start).format('HH:mm')}–${dayjs(it.end).format('HH:mm')}`;
+                      if (it.isSeries) {
+                        return (
+                          <Tooltip
+                            key={`s-${it.seriesId}-${it.start}`}
+                            title={t('owner:calendar.seriesHint', { time, name: fullName(it.creator) })}
+                          >
+                            <button
+                              type="button"
+                              className={`mb-owner-cal__item is-series${it.status === 1 ? ' is-pending' : ''}`}
+                              style={{ top, height }}
+                              onClick={() => message.info(t('owner:calendar.seriesInfo'))}
+                            >
+                              <span className="mb-owner-cal__item-title">
+                                <SyncOutlined /> {it.title || t('owner:calendar.series')}
+                              </span>
+                              {height > 30 && <span className="mb-owner-cal__item-meta">{time}</span>}
+                            </button>
+                          </Tooltip>
+                        );
+                      }
                       if (!it.isMatch && it.blockKind === BLOCK_KIND.MANUAL_BOOKING) {
                         return (
                           <Tooltip
@@ -494,6 +522,7 @@ export default function OwnerCalendar() {
 
       <ReservationDrawer
         open={Boolean(selected)}
+        onChanged={() => load(true)}
         reservation={selected}
         loading={detailLoading && !selected?.createdAt}
         onClose={() => setSelected(null)}

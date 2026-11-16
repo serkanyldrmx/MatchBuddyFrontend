@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import dayjs from 'dayjs';
-import { App, Button, Divider, Drawer, Space, Tag, Typography } from 'antd';
-import { CheckOutlined, ClockCircleOutlined, CloseOutlined, MessageOutlined, PhoneOutlined, SyncOutlined, VideoCameraOutlined, WarningOutlined } from '@ant-design/icons';
+import { App, Button, Divider, Drawer, Space, Switch, Tag, Typography } from 'antd';
+import { CheckOutlined, ClockCircleOutlined, CloseOutlined, MessageOutlined, PhoneOutlined, StopOutlined, SyncOutlined, VideoCameraOutlined, WarningOutlined } from '@ant-design/icons';
 import { Trans, useTranslation } from 'react-i18next';
 import { formatPrice } from '../api/venues';
 import { useMessages } from '../messaging/MessagesContext';
 import { matchesApi } from '../api/matches';
 import { CapacityRing, MatchStatusTag, PlayerAvatar, ReliabilityBadge } from '../ui';
 import { apiErrorMessage, formatDateTime, fullName } from '../utils/format';
-import { WriteButton, isPastStart } from './shared';
+import { InactiveTip, WriteButton, isPastStart, useReservationCanceller, useReservationPayment } from './shared';
+import { useOwnerVenue } from '../layout/VenueLayout';
 
 const { Text } = Typography;
 
@@ -33,13 +34,29 @@ function OrganizerReliability({ value }) {
   );
 }
 
-/** Rezervasyon detayı (ReservationDto) — takvim, talepler ve genel bakışta ortak */
-export default function ReservationDrawer({ open, reservation: r, onClose, responder, loading }) {
+/**
+ * Rezervasyon detayı (ReservationDto) — takvim, talepler ve genel bakışta ortak.
+ * Onaylı ve başlamamış rezervasyon iptal edilebilir; başlamış onaylı rezervasyonda tahsilat / gelmedi işaretlenir.
+ * onChanged: iptal / ödeme değişince listeyi yenilemek için.
+ */
+export default function ReservationDrawer({ open, reservation, onClose, responder, loading, onChanged }) {
   const { openMessages } = useMessages();
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { membershipActive } = useOwnerVenue();
   const [stopped, setStopped] = useState(null);
-  if (!r) return <Drawer open={open} onClose={onClose} width={440} />;
+  // Bu çekmecede yapılan değişiklikler (iptal / ödeme), liste yenilenene kadar anında görünsün
+  const [local, setLocal] = useState({});
+  const canceller = useReservationCanceller((res, reason) => {
+    setLocal((cur) => ({ ...cur, [res.matchId]: { ...cur[res.matchId], status: 3, rejectReason: reason, cancelledAt: new Date().toISOString() } }));
+    onChanged?.();
+  });
+  const payment = useReservationPayment((res, patch) => {
+    setLocal((cur) => ({ ...cur, [res.matchId]: { ...cur[res.matchId], ...patch } }));
+    onChanged?.();
+  });
+  if (!reservation) return <Drawer open={open} onClose={onClose} width={440} />;
+  const r = { ...reservation, ...(local[reservation.matchId] || {}) };
   const repeating = r.repeatWeekly && stopped !== r.matchId;
   const stopRepeat = async () => {
     try {
@@ -55,6 +72,8 @@ export default function ReservationDrawer({ open, reservation: r, onClose, respo
   const end = r.end ? dayjs(r.end) : start.add(r.durationMinutes || 60, 'minute');
   const past = isPastStart(r);
   const canRespond = r.status === 1 && !past && responder;
+  const canCancel = r.status === 2 && !past;
+  const showPayment = r.status === 2 && past;
   const busy = responder?.busy?.matchId === r.matchId ? responder.busy : null;
   const creator = r.creator;
 
@@ -75,9 +94,16 @@ export default function ReservationDrawer({ open, reservation: r, onClose, respo
               {t('common:actions.confirm')}
             </WriteButton>
           </div>
+        ) : canCancel ? (
+          <div className="mb-owner-drawer-actions">
+            <WriteButton danger icon={<StopOutlined />} onClick={() => canceller.cancel(r)} loading={canceller.busyId === r.matchId}>
+              {t('owner:reservations.cancel.button')}
+            </WriteButton>
+          </div>
         ) : null
       }
     >
+      {canceller.modal}
       <div className="mb-owner-res-hero mb-pitch-bg">
         <div className="mb-owner-res-hero__top">
           <MatchStatusTag status={r.status} past={past} />
@@ -86,6 +112,9 @@ export default function ReservationDrawer({ open, reservation: r, onClose, respo
               {t('owner:reservations.drawer.weekly')}
             </Tag>
           )}
+          {r.cancelledAt && <Tag color="red">{t('owner:reservations.drawer.cancelledTag')}</Tag>}
+          {r.lateCancelledAt && <Tag color="orange">{t('owner:reservations.drawer.lateCancelTag')}</Tag>}
+          {r.noShow && <Tag color="volcano">{t('owner:reservations.drawer.noShowTag')}</Tag>}
           {r.pitch?.name && <span className="mb-owner-res-hero__pitch">{r.pitch.name}</span>}
         </div>
         <div className="mb-owner-res-hero__title">{r.matchName || t('owner:reservations.drawer.match')}</div>
@@ -110,8 +139,15 @@ export default function ReservationDrawer({ open, reservation: r, onClose, respo
 
       {r.status === 3 && r.rejectReason && (
         <div className="mb-owner-note is-danger">
-          <Trans i18nKey="owner:reservations.drawer.rejectReason" values={{ reason: r.rejectReason }} components={{ b: <strong /> }} />
+          <Trans
+            i18nKey={r.cancelledAt ? 'owner:reservations.drawer.cancelledByVenue' : 'owner:reservations.drawer.rejectReason'}
+            values={{ reason: r.rejectReason }}
+            components={{ b: <strong /> }}
+          />
         </div>
+      )}
+      {r.lateCancelledAt && (
+        <div className="mb-owner-note">{t('owner:reservations.drawer.lateCancelInfo', { date: formatDateTime(r.lateCancelledAt) })}</div>
       )}
 
       <Divider orientation="left" plain>
@@ -196,6 +232,49 @@ export default function ReservationDrawer({ open, reservation: r, onClose, respo
           </Text>
         ) : null}
       </div>
+
+      {r.status === 2 && (
+        <>
+          <Divider orientation="left" plain>
+            {t('owner:reservations.payment.title')}
+          </Divider>
+          {showPayment ? (
+            <Space direction="vertical" size={10}>
+              <span className={`mb-pay-cell ${r.isPaid ? 'is-paid' : 'is-unpaid'}`}>
+                <InactiveTip>
+                  <Switch
+                    size="small"
+                    checked={Boolean(r.isPaid)}
+                    disabled={!membershipActive || r.noShow}
+                    loading={payment.busyId === r.matchId}
+                    onChange={(v) => payment.set(r, { isPaid: v })}
+                  />
+                </InactiveTip>
+                {r.isPaid ? t('owner:reservations.payment.paid') : t('owner:reservations.payment.unpaid')}
+              </span>
+              <span className="mb-pay-cell">
+                <InactiveTip>
+                  <Switch
+                    size="small"
+                    checked={Boolean(r.noShow)}
+                    disabled={!membershipActive}
+                    loading={payment.busyId === r.matchId}
+                    onChange={(v) => payment.set(r, { noShow: v })}
+                  />
+                </InactiveTip>
+                {t('owner:reservations.payment.noShow')}
+              </span>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                {t('owner:reservations.payment.noShowHint')}
+              </Text>
+            </Space>
+          ) : (
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {t('owner:reservations.payment.beforeStart')}
+            </Text>
+          )}
+        </>
+      )}
 
       {r.createdAt && (
         <Space style={{ marginTop: 20 }}>

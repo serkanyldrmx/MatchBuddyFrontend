@@ -14,18 +14,8 @@ const { Text } = Typography;
 
 export const notifyOwnerChanged = () => window.dispatchEvent(new Event(OWNER_DATA_CHANGED));
 
-/** Üyelik pasifken gösterilen açıklama (render sırasında çağırın) */
+/** Üyelik pasifken gösterilen açıklama (render sırasında çağırın; dil değişince güncel metni verir) */
 export const inactiveTip = () => i18n.t('owner:shared.inactiveTip');
-
-/**
- * Geriye dönük uyumluluk için metin sabiti: canlı bağlama (live binding) olarak dil değişince güncellenir.
- * Yeni kodda inactiveTip() tercih edin.
- */
-// eslint-disable-next-line import/no-mutable-exports
-export let INACTIVE_TIP = inactiveTip();
-i18n.on('languageChanged', () => {
-  INACTIVE_TIP = inactiveTip();
-});
 
 /** Yanıt bir dizi değilse, verilen anahtarlardaki ilk diziyi döndürür */
 export const asList = (res, ...keys) => {
@@ -213,6 +203,117 @@ export function useReservationResponder(onDone) {
     busy,
     modal,
   };
+}
+
+const CANCEL_REASON_KEYS = ['maintenance', 'weather', 'event'];
+
+/**
+ * Onaylı rezervasyonu iptal akışı (sebep zorunlu, oyunculara iletilir).
+ * const { cancel, busyId, modal } = useReservationCanceller(onDone)  — modal sayfada render edilmelidir.
+ */
+export function useReservationCanceller(onDone) {
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+  const [target, setTarget] = useState(null);
+  const [reason, setReason] = useState('');
+  const [busyId, setBusyId] = useState(null);
+
+  const submit = async () => {
+    const r = target;
+    const why = reason.trim();
+    if (!r || !why) return;
+    setBusyId(r.matchId);
+    try {
+      await ownerApi.cancelReservation(r.matchId, why);
+      message.success(t('owner:reservations.cancel.done'));
+      notifyOwnerChanged();
+      setTarget(null);
+      onDone?.(r, why);
+    } catch (e) {
+      message.error(apiErrorMessage(e, t('owner:reservations.cancel.failed')));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const modal = (
+    <Modal
+      open={Boolean(target)}
+      title={t('owner:reservations.cancel.title')}
+      okText={t('owner:reservations.cancel.confirm')}
+      cancelText={t('common:actions.cancel')}
+      okButtonProps={{ danger: true, disabled: !reason.trim(), loading: busyId != null }}
+      onOk={submit}
+      onCancel={() => setTarget(null)}
+      destroyOnClose
+    >
+      <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Text type="secondary">
+          <Trans i18nKey="owner:reservations.cancel.intro" values={{ name: target?.matchName ?? '' }} components={{ b: <Text strong /> }} />
+        </Text>
+        {target?.repeatWeekly && <Text type="secondary">{t('owner:reservations.cancel.seriesHint')}</Text>}
+        <Space size={[6, 6]} wrap>
+          {CANCEL_REASON_KEYS.map((k) => {
+            const q = t(`owner:reservations.cancel.quickReasons.${k}`);
+            return (
+              <Tag key={k} className="mb-owner-quick-tag" onClick={() => setReason(q)}>
+                {q}
+              </Tag>
+            );
+          })}
+        </Space>
+        <Input.TextArea
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          maxLength={200}
+          showCount
+          rows={3}
+          placeholder={t('owner:reservations.cancel.reasonPlaceholder')}
+          autoFocus
+        />
+      </Space>
+    </Modal>
+  );
+
+  return {
+    cancel: (r) => {
+      setReason('');
+      setTarget(r);
+    },
+    busyId,
+    modal,
+  };
+}
+
+/** Uygulama rezervasyonu için tahsilat / gelmedi işareti: const { set, busyId } = useReservationPayment(onDone) */
+export function useReservationPayment(onDone) {
+  const { message } = App.useApp();
+  const { t } = useTranslation();
+  const [busyId, setBusyId] = useState(null);
+  const set = async (r, patch) => {
+    setBusyId(r.matchId);
+    try {
+      await ownerApi.reservationPayment(r.matchId, patch);
+      const key =
+        patch.noShow != null
+          ? patch.noShow
+            ? 'noShowMarked'
+            : 'noShowCleared'
+          : patch.isPaid
+            ? 'markedPaid'
+            : 'markedUnpaid';
+      message.success(t(`owner:reservations.payment.${key}`));
+      notifyOwnerChanged();
+      onDone?.(r, patch);
+      return true;
+    } catch (e) {
+      message.error(apiErrorMessage(e, t('owner:reservations.payment.failed')));
+      return false;
+    } finally {
+      setBusyId(null);
+    }
+  };
+  return { set, busyId };
 }
 
 /** Yıldızlı puan gösterimi (salt okunur, küçük) */

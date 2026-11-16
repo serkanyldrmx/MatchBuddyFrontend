@@ -75,7 +75,12 @@ export const ownerApi = {
   dashboard: (stadiumId) => api.get('/api/Owner/Dashboard', { params: { stadiumId } }).then(data),
   reservations: (params) => api.get('/api/Owner/Reservations', { params }).then(data),
   respond: (matchId, approve, reason) => api.post('/api/Owner/RespondReservation', { matchId, approve, reason }).then(data),
-  calendar: (stadiumId, from, to) => api.get('/api/Owner/Calendar', { params: { stadiumId, from, to } }).then(data),
+  /** Onaylı, başlamamış rezervasyonu iptal (sebep zorunlu, oyunculara iletilir) */
+  cancelReservation: (matchId, reason) => api.post('/api/Owner/CancelReservation', { matchId, reason }).then(data),
+  /** Uygulama rezervasyonu tahsilat / gelmedi işareti: patch = { isPaid?, noShow? } */
+  reservationPayment: (matchId, patch) => api.post('/api/Owner/ReservationPayment', { matchId, ...patch }).then(data),
+  /** includeSeries: abone (haftalık seri) takımların henüz oluşmamış haftaları { kind: 'series' } da gelir */
+  calendar: (stadiumId, from, to) => api.get('/api/Owner/Calendar', { params: { stadiumId, from, to, includeSeries: true } }).then(data),
   updateVenue: (payload) => api.post('/api/Owner/Venue/Update', payload).then(data),
   uploadPhoto: (stadiumId, file) => {
     const fd = new FormData();

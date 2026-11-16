@@ -737,6 +737,19 @@
   color: var(--mb-primary-ink);
 }
 
+/* Abone (haftalık seri) takımın henüz oluşmamış haftası: saat tutulu */
+.mb-owner-cal__item.is-series {
+  background: var(--mb-surface-2);
+  color: var(--mb-primary-ink);
+  border: 1px dashed var(--mb-primary);
+  opacity: 0.85;
+}
+
+.mb-owner-cal-legend .is-series::before {
+  background: var(--mb-surface-2);
+  border: 1px dashed var(--mb-primary);
+}
+
 .mb-owner-cal__item.is-block {
   background: repeating-linear-gradient(45deg, var(--mb-surface-3) 0 7px, var(--mb-surface-2) 7px 14px);
   color: var(--mb-text-2);

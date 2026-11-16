@@ -9,7 +9,7 @@ import { useOwnerVenue } from '../layout/VenueLayout';
 import { EmptyState, PageHeader } from '../ui';
 import { apiErrorMessage, formErrorMessage, formatDate } from '../utils/format';
 import { usePublicParam } from '../api/parameters';
-import { INACTIVE_TIP, WriteButton, asList, hourLabel, hourRange, notifyOwnerChanged, useOwnerData, ymd } from './shared';
+import { WriteButton, inactiveTip, asList, hourLabel, hourRange, notifyOwnerChanged, useOwnerData, ymd } from './shared';
 
 const { Text } = Typography;
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
@@ -33,8 +33,11 @@ const campaignState = (c) => {
   return { key: 'live', label: i18n.t('facility:campaigns.state.live') };
 };
 
-/** Kampanyalar */
-export default function OwnerCampaigns() {
+/**
+ * Geçici indirimler (kampanyalar). embedded: Fiyatlar sayfasının içinde bölüm olarak (sayfa başlığı yerine kart).
+ * Ayrı /venue/campaigns sayfası menüden kaldırıldı; rota Fiyatlar'a yönlendirilir.
+ */
+export default function OwnerCampaigns({ embedded = false }) {
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
   const { venue, venueId, membershipActive } = useOwnerVenue();
@@ -179,19 +182,14 @@ export default function OwnerCampaigns() {
       },
     });
 
-  return (
+  const createButton = (
+    <WriteButton type="primary" size={embedded ? 'small' : undefined} icon={<PlusOutlined />} onClick={() => openEditor(null)}>
+      {t('facility:campaigns.create')}
+    </WriteButton>
+  );
+
+  const body = (
     <>
-      <PageHeader
-        eyebrow={venue?.name}
-        title={t('facility:campaigns.title')}
-        icon={<GiftOutlined />}
-        subtitle={t('facility:campaigns.subtitle')}
-        extra={
-          <WriteButton type="primary" icon={<PlusOutlined />} onClick={() => openEditor(null)}>
-            {t('facility:campaigns.create')}
-          </WriteButton>
-        }
-      />
       {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
 
       {loading && !data ? (
@@ -223,7 +221,7 @@ export default function OwnerCampaigns() {
                     <span className={`mb-owner-promo__state is-${st.key}`}>{st.label}</span>
                     <Tooltip
                       title={
-                        membershipActive ? (c.isActive ? t('facility:campaigns.pause') : t('facility:campaigns.publish')) : INACTIVE_TIP
+                        membershipActive ? (c.isActive ? t('facility:campaigns.pause') : t('facility:campaigns.publish')) : inactiveTip()
                       }
                     >
                       <Switch
@@ -273,6 +271,38 @@ export default function OwnerCampaigns() {
             );
           })}
         </Row>
+      )}
+    </>
+  );
+
+  return (
+    <>
+      {embedded ? (
+        <Card
+          bordered={false}
+          title={
+            <span>
+              <GiftOutlined /> {t('facility:campaigns.sectionTitle')}
+            </span>
+          }
+          extra={createButton}
+        >
+          <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
+            {t('facility:campaigns.sectionHint')}
+          </Text>
+          {body}
+        </Card>
+      ) : (
+        <>
+          <PageHeader
+            eyebrow={venue?.name}
+            title={t('facility:campaigns.title')}
+            icon={<GiftOutlined />}
+            subtitle={t('facility:campaigns.subtitle')}
+            extra={createButton}
+          />
+          {body}
+        </>
       )}
 
       <Modal
