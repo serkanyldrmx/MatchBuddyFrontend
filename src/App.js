@@ -17,7 +17,6 @@ import OwnerReservations from './owner/OwnerReservations';
 import OwnerVenue from './owner/OwnerVenue';
 import OwnerPitches from './owner/OwnerPitches';
 import OwnerPricing from './owner/OwnerPricing';
-import OwnerCampaigns from './owner/OwnerCampaigns';
 import OwnerReviews from './owner/OwnerReviews';
 import OwnerFinance from './owner/OwnerFinance';
 import Venues from './Components/Venues/Venues';
@@ -47,10 +46,8 @@ import UserUpdate from './Components/User/UserUpdate';
 import Team from './Components/Team/Team';
 import CreatTeam from './Components/Team/CreatTeam';
 import NotificationList from './Components/Notification/NotificationList';
-import TeamAICreate from './Components/AIComponents/TeamAICreate';
 import About from './Components/Information/About';
-import AboutPage from './Components/Information/AboutPage';
-import Communication from './Components/Information/Communication';
+import ContactPage from './Components/Information/ContactPage';
 import Leaderboard from './Components/Leaderboard/Leaderboard';
 import Friends from './Components/Social/Friends';
 import PlayerProfile from './Components/Social/PlayerProfile';
@@ -63,10 +60,10 @@ import TournamentDetail from './Components/Tournaments/TournamentDetail';
 import AdminReports from './admin/Reports';
 
 import AdminDashboard from './admin/AdminDashboard';
-import Reservations from './admin/Reservations';
+import AdminUsers from './admin/Users';
+import AdminContactMessages from './admin/ContactMessages';
 import AdminMatches from './admin/AdminMatches';
 import Stadium from './Components/Stadium/Stadium';
-import StadiumIsAdmin from './Components/Stadium/StadiumIsAdmin';
 import { RouteScrollTop } from './utils/scrollTop';
 import EmailCenter from './Components/Email/EmailCenter';
 
@@ -90,6 +87,11 @@ function App() {
               <Route path="/register" element={<GuestOnly><RegisterForm /></GuestOnly>} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/terms" element={<Terms />} />
+              <Route path="/iletisim" element={<ContactPage />} />
+              <Route path="/hakkimizda" element={<About />} />
+              <Route path="/communication" element={<Navigate to="/iletisim" replace />} />
+              <Route path="/about" element={<Navigate to="/hakkimizda" replace />} />
+              <Route path="/aboutPage" element={<Navigate to="/hakkimizda" replace />} />
               {/* Maç davet linki: giriş gerekmez (docs/engagement-api.md §3) */}
               <Route path="/davet/:code" element={<MatchInvite />} />
               <Route path="/m/:code" element={<MatchInvite />} />
@@ -99,11 +101,9 @@ function App() {
                 <Route element={<AppLayout />}>
                   <Route path="/home" element={<Home />} />
                   <Route path="/match-details/:matchId" element={<MatchDetails />} />
-                  <Route path="/homeStadium" element={<Navigate to="/venues" replace />} />
                   <Route path="/venues" element={<Venues />} />
                   <Route path="/venues/:stadiumId" element={<VenueDetail />} />
                   <Route path="/matches/new" element={<CreateMatch />} />
-                  <Route path="/players" element={<Navigate to="/friends" replace />} />
                   <Route path="/friends" element={<Friends />} />
                   <Route path="/player/:playerId" element={<PlayerProfile />} />
                   <Route path="/settings" element={<Settings />} />
@@ -115,17 +115,10 @@ function App() {
                   <Route path="/leaderboard" element={<Leaderboard />} />
                   <Route path="/team" element={<Team />} />
                   <Route path="/create-team" element={<CreatTeam />} />
-                  <Route path="/teamAICreate" element={<TeamAICreate />} />
+                  <Route path="/teamAICreate" element={<Navigate to="/team" replace />} />
                   <Route path="/user" element={<User />} />
                   <Route path="/userUpdate" element={<UserUpdate />} />
                   <Route path="/NotificationList" element={<NotificationList />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/aboutPage" element={<AboutPage />} />
-                  <Route path="/communication" element={<Communication />} />
-                  {/* Mesajlaşma artık sağdan açılan panel; eski adresler paneli açar */}
-                  <Route path="/chat" element={null} />
-                  <Route path="/chatWindow" element={null} />
-                  <Route path="/matchAll" element={<Navigate to="/home" replace />} />
                 </Route>
               </Route>
 
@@ -133,12 +126,11 @@ function App() {
               <Route element={<PrivateRoute role={ROLE.ADMIN} />}>
                 <Route path="/adminPanel" element={<AdminLayout />}>
                   <Route index element={<AdminDashboard />} />
-                  <Route path="reservations" element={<Reservations />} />
+                  <Route path="reservations" element={<Navigate to="/adminPanel/matches?view=pending" replace />} />
+                  <Route path="users" element={<AdminUsers />} />
+                  <Route path="contact-messages" element={<AdminContactMessages />} />
                   <Route path="matches" element={<AdminMatches />} />
                   <Route path="stadiums" element={<Stadium />} />
-                  <Route path="stadiums/new" element={<StadiumIsAdmin />} />
-                  <Route path="about" element={<About />} />
-                  <Route path="contact" element={<Communication />} />
                   <Route path="reports" element={<AdminReports />} />
                   <Route path="businesses" element={<AdminBusinesses />} />
                   <Route path="applications" element={<AdminBusinessApplications />} />
@@ -147,7 +139,6 @@ function App() {
                   <Route path="parameters" element={<AdminParameters />} />
                   <Route path="email" element={<EmailCenter area="Admin" />} />
                 </Route>
-                <Route path="/stadiumIsAdmin" element={<Navigate to="/adminPanel/stadiums/new" replace />} />
               </Route>
 
               {/* İşletme (anlaşmalı halı saha) ekranları */}
@@ -159,8 +150,7 @@ function App() {
                   <Route path="facility" element={<OwnerVenue />} />
                   <Route path="pitches" element={<OwnerPitches />} />
                   <Route path="pricing" element={<OwnerPricing />} />
-                  <Route path="campaigns" element={<OwnerCampaigns />} />
-                  <Route path="email" element={<EmailCenter area="Owner" />} />
+                  <Route path="campaigns" element={<Navigate to="/venue/pricing" replace />} />
                   <Route path="reviews" element={<OwnerReviews />} />
                   <Route path="finance" element={<OwnerFinance />} />
                   <Route path="settings" element={<OwnerSettings />} />
