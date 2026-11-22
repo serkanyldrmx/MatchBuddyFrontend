@@ -68,6 +68,23 @@ function Countdown({ to }) {
 
 const venueName = (m) => m.venue?.name || m.stadiumName || '';
 
+/**
+ * Kampanyalı tesis kapağı. Yatay kaydırılan şeritte iPhone Safari "lazy" resimleri dokunulana kadar
+ * çizmeyebiliyor; bu yüzden hemen yüklenir. Orta boy yoksa küçük boya, o da yoksa saha zeminine düşer.
+ */
+function DealCover({ url }) {
+  const [size, setSize] = useState('md');
+  if (!url || !size) return <span className="mb-deal__ph mb-pitch-bg" />;
+  return (
+    <img
+      src={mediaUrl(url, size)}
+      alt=""
+      loading="eager"
+      onError={() => setSize((s) => (s === 'md' ? 'sm' : null))}
+    />
+  );
+}
+
 function Home() {
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -262,7 +279,7 @@ function Home() {
             {deals.map((v) => (
               <button type="button" key={v.stadiumId} className="mb-deal" onClick={() => navigate(`/venues/${v.stadiumId}`)}>
                 <span className="mb-deal__cover">
-                  {v.coverPhotoUrl ? <img src={mediaUrl(v.coverPhotoUrl, 'md')} alt="" loading="lazy" decoding="async" /> : <span className="mb-deal__ph mb-pitch-bg" />}
+                  <DealCover url={v.coverPhotoUrl} />
                   <span className="mb-deal__badge">
                     <FireOutlined /> {t('home:deals.badge')}
                   </span>
