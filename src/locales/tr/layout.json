@@ -8,7 +8,8 @@
     "tournaments": "Turnuvalar",
     "leaderboard": "Sıralama",
     "venues": "Halı Sahalar",
-    "explore": "Keşfet"
+    "explore": "Keşfet",
+    "guide": "Nasıl kullanılır?"
   },
   "tabbar": {
     "ariaLabel": "Alt menü",
@@ -83,12 +84,31 @@
       "campaigns": "Kampanyalar",
       "reviews": "Yorumlar",
       "settings": "Ayarlar",
-      "email": "E-posta gönderimleri"
+      "email": "E-posta gönderimleri",
+      "guide": "Nasıl kullanılır?"
     },
     "membershipInactive": "Üyeliğiniz aktif değil",
     "membershipInactiveDesc": "Tesisleriniz oyunculara görünmüyor ve değişiklik yapamazsınız. Yenilemek için MatcBuddy ile iletişime geçin.",
     "membershipInactiveDescUntil": "Tesisleriniz oyunculara görünmüyor ve değişiklik yapamazsınız (bitiş: {{date}}). Yenilemek için MatcBuddy ile iletişime geçin.",
     "loading": "İşletme paneli yükleniyor…",
     "noVenue": "Hesabınıza bağlı bir tesis bulunmuyor. MatcBuddy ile iletişime geçin."
+  },
+  "install": {
+    "title": "MatcBuddy'yi telefonuna ekle",
+    "lead": "App Store ya da Play Store'dan indirmene gerek yok: birkaç saniyede ana ekranına eklenir ve uygulama gibi açılır. Bildirimleri açarsan maç ve mesajları kaçırmazsın.",
+    "stepInstall": "Ana ekrana ekle",
+    "stepPush": "Bildirimleri aç",
+    "addButton": "Ana ekrana ekle",
+    "iosSafari": "Alttaki <strong>Paylaş</strong> simgesine (kare ve yukarı ok) dokun, listeden <strong>Ana Ekrana Ekle</strong>'yi seç ve <strong>Ekle</strong>'ye bas. Sonra MatcBuddy'yi ana ekrandaki simgeden aç.",
+    "iosChrome": "Adres çubuğunun sağındaki <strong>Paylaş</strong> simgesine dokun, <strong>Ana Ekrana Ekle</strong>'yi seç ve <strong>Ekle</strong>'ye bas. Sonra MatcBuddy'yi ana ekrandaki simgeden aç.",
+    "android": "Tarayıcının sağ üstündeki <strong>⋮</strong> menüsünü aç ve <strong>Ana ekrana ekle</strong> ya da <strong>Uygulamayı yükle</strong>'ye dokun.",
+    "installed": "Eklendi, uygulama gibi açıyorsun.",
+    "pushButton": "Bildirimleri aç",
+    "pushOn": "Bildirimler açık.",
+    "pushIosNeedsInstall": "iPhone'da bildirimler, MatcBuddy ana ekrana eklenip oradan açılınca çalışır. Önce 1. adımı yap, ana ekrandaki simgeden açınca bu adım yeniden gelir.",
+    "pushDenied": "Bildirim izni kapalı. Telefonun ayarlarından bu site / uygulama için bildirimlere izin verip tekrar dene.",
+    "later": "Daha sonra",
+    "never": "Bir daha gösterme",
+    "done": "Tamam"
   }
 }

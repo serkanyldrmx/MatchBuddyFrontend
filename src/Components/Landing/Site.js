@@ -442,6 +442,7 @@ function Footer() {
           <strong>{t('footer.pages')}</strong>
           <Link to="/mesajlasma">{t('nav.messaging')}</Link>
           <Link to="/isletmeler">{t('nav.business')}</Link>
+          <Link to="/rehber">{t('nav.guide')}</Link>
           <Link to="/hakkimizda">{t('nav.about')}</Link>
           <Link to="/iletisim">{t('nav.contact')}</Link>
           <Link to="/terms">{t('footer.terms')}</Link>

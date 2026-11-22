@@ -74,5 +74,12 @@
     "bizTitle": "Tesis sahibi misiniz?",
     "bizText": "Tesisinizi eklemek için işletme başvuru formunu kullanın; sizi arayalım.",
     "bizCta": "İşletme başvurusu"
+  },
+  "guide": {
+    "docTitle": "Nasıl kullanılır? · MatcBuddy",
+    "title": "Nasıl kullanılır?",
+    "back": "Geri",
+    "openNew": "Yeni sekmede aç",
+    "frameTitle": "MatcBuddy tanıtım ve kullanım rehberi"
   }
 }

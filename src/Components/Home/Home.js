@@ -74,7 +74,7 @@ const venueName = (m) => m.venue?.name || m.stadiumName || '';
  */
 function DealCover({ url }) {
   const [size, setSize] = useState('md');
-  if (!url || !size) return <span className="mb-deal__ph mb-pitch-bg" />;
+  if (!url || !size) return <div className="mb-deal__ph mb-pitch-bg" />;
   return (
     <img
       src={mediaUrl(url, size)}
@@ -277,14 +277,26 @@ function Home() {
           </div>
           <div className="mb-deals__strip">
             {deals.map((v) => (
-              <button type="button" key={v.stadiumId} className="mb-deal" onClick={() => navigate(`/venues/${v.stadiumId}`)}>
-                <span className="mb-deal__cover">
+              <div
+                key={v.stadiumId}
+                className="mb-deal"
+                role="button"
+                tabIndex={0}
+                onClick={() => navigate(`/venues/${v.stadiumId}`)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/venues/${v.stadiumId}`);
+                  }
+                }}
+              >
+                <div className="mb-deal__cover">
                   <DealCover url={v.coverPhotoUrl} />
                   <span className="mb-deal__badge">
                     <FireOutlined /> {t('home:deals.badge')}
                   </span>
-                </span>
-                <span className="mb-deal__body">
+                </div>
+                <div className="mb-deal__body">
                   <strong>{v.name}</strong>
                   <small>{[v.district, v.city].filter(Boolean).join(', ')}</small>
                   {v.minPrice != null && (
@@ -292,8 +304,8 @@ function Home() {
                       <Trans i18nKey="home:deals.fromPrice" values={{ price: formatPrice(v.minPrice) }} components={{ s: <span /> }} />
                     </em>
                   )}
-                </span>
-              </button>
+                </div>
+              </div>
             ))}
           </div>
         </section>

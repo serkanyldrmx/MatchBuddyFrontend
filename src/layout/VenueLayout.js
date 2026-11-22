@@ -9,6 +9,7 @@ import {
   LogoutOutlined,
   MenuOutlined,
   MessageOutlined,
+  QuestionCircleOutlined,
   ScheduleOutlined,
   SettingOutlined,
   StarOutlined,
@@ -24,6 +25,7 @@ import { fullName, formatDate } from '../utils/format';
 import { Brand, useAppBodyClass, useCurrentUser } from './AppLayout';
 import { themeMenuItem } from '../theme/ThemeSwitch';
 import NotificationBell from './NotificationBell';
+import InstallPrompt from './InstallPrompt';
 import './layout.css';
 import useEdgeSwipe from './useEdgeSwipe';
 
@@ -137,6 +139,7 @@ export default function VenueLayout() {
         { key: `${BASE}/settings`, icon: <SettingOutlined />, label: t('layout:venue.menu.settings') },
       ],
     },
+    { key: '/rehber', icon: <QuestionCircleOutlined />, label: t('layout:venue.menu.guide') },
   ];
   const allKeys = items.flatMap((i) => (i.children ? i.children.map((c) => c.key) : [i.key]));
   const path = location.pathname.replace(/\/$/, '').toLowerCase();
@@ -246,6 +249,7 @@ export default function VenueLayout() {
           </Content>
         </Layout>
       </Layout>
+      <InstallPrompt />
     </OwnerVenueContext.Provider>
   );
 }

@@ -444,3 +444,76 @@
   gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
 }
+
+/* ---------- Ana ekrana ekle / bildirim penceresi (InstallPrompt) ---------- */
+.mb-install__lead {
+  margin: 0 0 14px;
+  color: var(--mb-text-2);
+  line-height: 1.5;
+}
+
+.mb-install__step {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--mb-border);
+  border-radius: 12px;
+  background: var(--mb-surface-2);
+}
+
+.mb-install__step.is-done {
+  border-color: rgba(var(--mb-primary-rgb, 198, 244, 50), 0.45);
+}
+
+.mb-install__num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--mb-primary);
+  color: var(--mb-primary-ink);
+  font-weight: 800;
+}
+
+.mb-install__step.is-done .mb-install__num {
+  background: transparent;
+  color: var(--mb-primary);
+  font-size: 26px;
+}
+
+.mb-install__body strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.mb-install__body p {
+  margin: 0;
+  color: var(--mb-text-2);
+  line-height: 1.5;
+}
+
+.mb-install__body p strong {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  color: var(--mb-text);
+}
+
+.mb-install__cta {
+  margin-top: 2px;
+}
+
+.mb-install__ok {
+  color: var(--mb-primary) !important;
+  font-weight: 600;
+}
+
+.mb-install__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}

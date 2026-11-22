@@ -48,6 +48,7 @@ import CreatTeam from './Components/Team/CreatTeam';
 import NotificationList from './Components/Notification/NotificationList';
 import About from './Components/Information/About';
 import ContactPage from './Components/Information/ContactPage';
+import GuidePage from './Components/Information/GuidePage';
 import Leaderboard from './Components/Leaderboard/Leaderboard';
 import Friends from './Components/Social/Friends';
 import PlayerProfile from './Components/Social/PlayerProfile';
@@ -88,6 +89,7 @@ function App() {
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/iletisim" element={<ContactPage />} />
+              <Route path="/rehber" element={<GuidePage />} />
               <Route path="/hakkimizda" element={<About />} />
               <Route path="/communication" element={<Navigate to="/iletisim" replace />} />
               <Route path="/about" element={<Navigate to="/hakkimizda" replace />} />

@@ -16,6 +16,7 @@ import {
   MenuOutlined,
   MessageOutlined,
   PlusOutlined,
+  QuestionCircleOutlined,
   TrophyOutlined,
   TeamOutlined,
   UserOutlined,
@@ -27,6 +28,7 @@ import { useMessages } from '../messaging/MessagesContext';
 import { PlayerAvatar } from '../ui';
 import { fullName, getCurrentUser } from '../utils/format';
 import NotificationBell from './NotificationBell';
+import InstallPrompt from './InstallPrompt';
 import InvitesButton from './InvitesButton';
 import { themeMenuItem } from '../theme/ThemeSwitch';
 import Logo from '../images/logo.png';
@@ -50,6 +52,7 @@ const EXPLORE_MENU = [
   { key: '/feed', icon: <ThunderboltOutlined />, labelKey: 'layout:nav.feed' },
   { key: '/tournaments', icon: <FlagOutlined />, labelKey: 'layout:nav.tournaments' },
   { key: '/leaderboard', icon: <TrophyOutlined />, labelKey: 'layout:nav.leaderboard' },
+  { key: '/rehber', icon: <QuestionCircleOutlined />, labelKey: 'layout:nav.guide' },
 ];
 const ALL_MENU = [...MENU, ...EXPLORE_MENU];
 
@@ -358,6 +361,7 @@ export default function AppLayout() {
         </Content>
       </Layout>
       {isPhone && <BottomTabBar hidden={messagesOpen || mobileNavOpen} />}
+      <InstallPrompt />
     </Layout>
   );
 }

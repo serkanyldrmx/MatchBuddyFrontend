@@ -16,6 +16,35 @@ export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '');
 export const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
+export const isAndroid = () => /android/i.test(navigator.userAgent || '');
+/** iPhone'da Chrome (paylaş menüsü adres çubuğunun sağında) */
+export const isIosChrome = () => /crios/i.test(navigator.userAgent || '');
+export const isMobileDevice = () => isIos() || isAndroid();
+
+// Android Chrome "yükle" isteği: sayfa açılışında bir kez gelir; saklanır ve kendi düğmemizle gösterilir
+export const INSTALL_AVAILABLE = 'mb:install-available';
+let deferredInstall = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    window.dispatchEvent(new Event(INSTALL_AVAILABLE));
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null;
+  });
+}
+export const canPromptInstall = () => !!deferredInstall;
+/** Tarayıcının "ana ekrana ekle" penceresini açar. Döner: 'accepted' | 'dismissed' | 'unavailable' */
+export const promptInstall = async () => {
+  if (!deferredInstall) return 'unavailable';
+  const e = deferredInstall;
+  deferredInstall = null;
+  e.prompt();
+  const choice = await e.userChoice.catch(() => ({ outcome: 'dismissed' }));
+  return choice?.outcome || 'dismissed';
+};
+
 let registration = null;
 
 /** Service worker'ı kaydeder (uygulama açılışında bir kez). */
