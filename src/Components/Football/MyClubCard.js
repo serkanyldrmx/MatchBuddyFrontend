@@ -18,6 +18,24 @@ const ClubDot = ({ club }) => (
   />
 );
 
+// Kulüp logosu (TheSportsDB). Yüklenemezse renk noktasına düşer.
+const ClubLogo = ({ badge, club, size = 20 }) => {
+  const [failed, setFailed] = useState(false);
+  const url = badge ?? club?.badge;
+  if (!url || failed) return <ClubDot club={club} />;
+  return (
+    <img
+      className="mb-club-logo"
+      src={`${url}/${size > 32 ? 'small' : 'tiny'}`}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+};
+
 const ResultChip = ({ result, t }) =>
   result ? (
     <Tooltip title={t(`football:resultLong.${result}`)}>
@@ -106,7 +124,7 @@ export default function MyClubCard() {
         }))}
         optionRender={(o) => (
           <span className="mb-club-opt">
-            <ClubDot club={o.data.club} /> {o.data.label}
+            <ClubLogo club={o.data.club} size={20} /> {o.data.label}
           </span>
         )}
         onChange={save}
@@ -134,6 +152,7 @@ export default function MyClubCard() {
   const { club, standing, last = [], next = [], table = [] } = data;
   const fmt = (d) => dayjs(d).format('D MMM ddd, HH:mm');
   const opponent = (m) => (m.isHome ? m.awayName : m.homeName);
+  const opponentBadge = (m) => (m.isHome ? m.awayBadge : m.homeBadge);
 
   return (
     <Card
@@ -146,7 +165,7 @@ export default function MyClubCard() {
       }
     >
       <div className="mb-club-head">
-        <ClubDot club={club} />
+        <ClubLogo club={club} size={44} />
         <div className="mb-club-head__name">
           <strong>{club.name}</strong>
           {standing && (
@@ -174,6 +193,7 @@ export default function MyClubCard() {
             <p className="mb-club-muted">{t('football:noNext')}</p>
           ) : (
             <div className="mb-club-next">
+              <ClubLogo badge={opponentBadge(next[0])} size={36} />
               <div className="mb-club-next__vs">
                 {next[0].isLive && <span className="mb-club-live">{t('football:live')}</span>}
                 <strong>{opponent(next[0])}</strong>
@@ -190,7 +210,7 @@ export default function MyClubCard() {
                 <li key={m.id}>
                   <span className="mb-club-list__date">{fmt(m.kickoff)}</span>
                   <span className="mb-club-list__teams">
-                    {opponent(m)} <em>({t(m.isHome ? 'football:home' : 'football:away')})</em>
+                    <ClubLogo badge={opponentBadge(m)} size={16} /> {opponent(m)} <em>({t(m.isHome ? 'football:home' : 'football:away')})</em>
                   </span>
                 </li>
               ))}
@@ -206,11 +226,13 @@ export default function MyClubCard() {
                 <li key={m.id}>
                   <span className="mb-club-list__date">{dayjs(m.kickoff).format('D MMM')}</span>
                   <span className="mb-club-list__teams">
+                    {!m.isHome && <ClubLogo badge={m.homeBadge} size={16} />}
                     <span className={m.isHome ? 'is-me' : ''}>{m.homeName}</span>
                     <b>
                       {m.homeScore} - {m.awayScore}
                     </b>
                     <span className={!m.isHome ? 'is-me' : ''}>{m.awayName}</span>
+                    {m.isHome && <ClubLogo badge={m.awayBadge} size={16} />}
                   </span>
                   <ResultChip result={m.result} t={t} />
                 </li>
@@ -243,7 +265,15 @@ export default function MyClubCard() {
           scroll={{ x: true }}
           columns={[
             { title: t('football:col.rank'), dataIndex: 'rank', width: 40 },
-            { title: t('football:col.club'), dataIndex: 'name' },
+            {
+              title: t('football:col.club'),
+              dataIndex: 'name',
+              render: (v, row) => (
+                <span className="mb-club-opt">
+                  <ClubLogo badge={row.badge} size={20} /> {v}
+                </span>
+              ),
+            },
             { title: t('football:col.played'), dataIndex: 'played', align: 'center' },
             { title: t('football:col.win'), dataIndex: 'win', align: 'center' },
             { title: t('football:col.draw'), dataIndex: 'draw', align: 'center' },
