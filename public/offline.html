@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b12" />
+  <title>MatcBuddy · Bağlantı yok</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 30%, #12301b 0%, #070b12 60%);
+      color: #e9eef5;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      text-align: center;
+    }
+    .box { max-width: 340px; }
+    img { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 20px; }
+    h1 { margin: 0 0 10px; font-size: 26px; letter-spacing: .5px; text-transform: uppercase; font-style: italic; }
+    p { margin: 0 0 24px; line-height: 1.5; color: #aab6c5; }
+    button {
+      width: 100%; padding: 14px 18px; border: 0; border-radius: 12px;
+      background: #c6f432; color: #0b1206; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <img src="/logo192.png" alt="MatcBuddy" />
+    <h1>Bağlantı yok</h1>
+    <p>İnternete bağlanamadık. Bağlantın geri gelince MatcBuddy kaldığın yerden açılır.</p>
+    <button type="button" onclick="location.reload()">Tekrar dene</button>
+  </div>
+  <script>
+    window.addEventListener('online', function () { location.reload(); });
+  </script>
+</body>
+</html>

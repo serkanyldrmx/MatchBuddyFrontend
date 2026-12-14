@@ -35,6 +35,12 @@ if (typeof window !== 'undefined') {
   });
 }
 export const canPromptInstall = () => !!deferredInstall;
+
+// Menüden "Uygulamayı yükle": susturulmuş olsa bile yükleme / bildirim penceresini açar (InstallPrompt dinler)
+export const OPEN_INSTALL = 'mb:open-install';
+export const openInstallPrompt = () => window.dispatchEvent(new Event(OPEN_INSTALL));
+/** Menüde "Uygulamayı yükle" gösterilsin mi (zaten uygulama olarak açıldıysa gerek yok) */
+export const showInstallEntry = () => !isNativeApp() && !isStandalone();
 /** Tarayıcının "ana ekrana ekle" penceresini açar. Döner: 'accepted' | 'dismissed' | 'unavailable' */
 export const promptInstall = async () => {
   if (!deferredInstall) return 'unavailable';

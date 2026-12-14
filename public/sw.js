@@ -1,8 +1,37 @@
 /* MatcBuddy service worker: telefona bildirim (Web Push) ve "ana ekrana ekle".
-   Önbellekleme yapmaz; uygulama her zaman ağdan güncel yüklenir. Bkz. src/pwa.js, MatcBuddy/docs/push-api.md */
+   Uygulamanın kendisini önbelleğe almaz; sayfalar her zaman ağdan güncel yüklenir.
+   Yalnızca internet yokken gösterilecek offline.html saklanır. Bkz. src/pwa.js, MatcBuddy/docs/push-api.md */
 
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+const OFFLINE_CACHE = 'mb-offline-v1';
+const OFFLINE_URL = '/offline.html';
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(OFFLINE_CACHE)
+      .then((cache) => cache.addAll([new Request(OFFLINE_URL, { cache: 'reload' }), '/logo192.png']))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('mb-offline-') && k !== OFFLINE_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Sayfa açılışı (navigasyon): önce ağ; ağ yoksa "Bağlantı yok" sayfası. Diğer istekler hiç ellenmez.
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.mode !== 'navigate' || req.method !== 'GET') return;
+  event.respondWith(
+    fetch(req).catch(() => caches.match(OFFLINE_URL).then((res) => res || Response.error()))
+  );
+});
 
 // Sunucudan gelen bildirim: { title, body, url, tag }
 self.addEventListener('push', (event) => {

@@ -4,6 +4,7 @@ import { BellOutlined, CheckCircleFilled, MobileOutlined } from '@ant-design/ico
 import { Trans, useTranslation } from 'react-i18next';
 import {
   INSTALL_AVAILABLE,
+  OPEN_INSTALL,
   canPromptInstall,
   enablePush,
   getPushState,
@@ -68,8 +69,10 @@ export default function InstallPrompt() {
   const [push, setPush] = useState(null); // getPushState sonucu
   const [canInstall, setCanInstall] = useState(() => canPromptInstall());
   const [busy, setBusy] = useState(false);
+  const [manual, setManual] = useState(false); // menüden açıldı (masaüstünde de yükleme adımı görünsün)
 
-  const needInstall = isMobileDevice() && !installed;
+  const showInstallStep = isMobileDevice() || manual || canInstall;
+  const needInstall = showInstallStep && !installed;
 
   useEffect(() => {
     if (isNativeApp() || silenced()) return undefined;
@@ -86,6 +89,19 @@ export default function InstallPrompt() {
       cancelled = true;
       clearTimeout(timer);
     };
+  }, []);
+
+  // Menüden elle açıldı: susturma ayarına bakmadan göster
+  useEffect(() => {
+    const onOpen = async () => {
+      setInstalled(isStandalone());
+      setCanInstall(canPromptInstall());
+      setManual(true);
+      setOpen(true);
+      setPush(await getPushState().catch(() => 'unsupported'));
+    };
+    window.addEventListener(OPEN_INSTALL, onOpen);
+    return () => window.removeEventListener(OPEN_INSTALL, onOpen);
   }, []);
 
   useEffect(() => {
@@ -133,6 +149,8 @@ export default function InstallPrompt() {
     installHelp = <p>{isIosChrome() ? <Trans t={t} i18nKey="install.iosChrome" /> : <Trans t={t} i18nKey="install.iosSafari" />}</p>;
   } else if (isAndroid()) {
     installHelp = <p><Trans t={t} i18nKey="install.android" /></p>;
+  } else {
+    installHelp = <p><Trans t={t} i18nKey="install.desktop" /></p>;
   }
 
   let pushHelp;
@@ -153,15 +171,15 @@ export default function InstallPrompt() {
   return (
     <Modal
       open={open}
-      onCancel={snooze}
+      onCancel={manual ? () => setOpen(false) : snooze}
       centered
       width={420}
       className="mb-install"
       title={t('install.title')}
       footer={
-        allDone ? (
+        allDone || manual ? (
           <Button type="primary" block onClick={() => setOpen(false)}>
-            {t('install.done')}
+            {allDone ? t('install.done') : t('install.close')}
           </Button>
         ) : (
           <div className="mb-install__footer">
@@ -174,13 +192,13 @@ export default function InstallPrompt() {
       }
     >
       <p className="mb-install__lead">{t('install.lead')}</p>
-      {isMobileDevice() && (
+      {showInstallStep && (
         <Step n={1} icon={<MobileOutlined />} title={t('install.stepInstall')} done={installed}>
           {installed ? <p className="mb-install__ok">{t('install.installed')}</p> : installHelp}
         </Step>
       )}
       {push && push !== 'unsupported' && (
-        <Step n={isMobileDevice() ? 2 : 1} icon={<BellOutlined />} title={t('install.stepPush')} done={push === 'on'}>
+        <Step n={showInstallStep ? 2 : 1} icon={<BellOutlined />} title={t('install.stepPush')} done={push === 'on'}>
           {pushHelp}
         </Step>
       )}

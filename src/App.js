@@ -38,6 +38,7 @@ import BusinessApply from './Components/Landing/BusinessApply';
 import UserLogin from './Components/UserLogin/UserLogin';
 import RegisterForm from './Components/UserLogin/Register';
 import ForgotPassword from './Components/UserLogin/ForgotPassword';
+import VerifyEmailPage from './Components/User/VerifyEmailPage';
 import Terms from './Components/Information/Terms';
 
 import Home from './Components/Home/Home';
@@ -95,6 +96,7 @@ function App() {
               <Route path="/login" element={<GuestOnly><UserLogin /></GuestOnly>} />
               <Route path="/register" element={<GuestOnly><RegisterForm /></GuestOnly>} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/iletisim" element={<ContactPage />} />
               <Route path="/rehber" element={<GuidePage />} />

@@ -12,6 +12,7 @@ import { reliabilityApi } from '../../api/reliability';
 import { footballApi, loadClubs } from '../../api/football';
 import { trFilter } from '../../utils/districts';
 import { FollowListModal } from '../Social/PlayerProfile';
+import EmailVerify from './EmailVerify';
 import { apiErrorMessage, fullName, getCurrentUser } from '../../utils/format';
 import './User.css';
 import { formatPhone } from '../../utils/phone';
@@ -256,6 +257,15 @@ function User() {
                   </li>
                 ))}
               </ul>
+              {reliability.verification.some((s) => s.key === 'email' && !s.met) && !player.emailConfirmed && (
+                <EmailVerify
+                  email={player.email}
+                  onVerified={() => {
+                    setPlayer((p) => ({ ...p, emailConfirmed: true }));
+                    reliabilityApi.player(getCurrentUser()?.playerId).then(setReliability).catch(() => {});
+                  }}
+                />
+              )}
             </Card>
           )}
           <Card title={t('profile:contact.title')} style={{ marginBottom: 20 }}>

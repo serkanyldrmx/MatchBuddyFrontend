@@ -17,6 +17,7 @@ import {
   TrophyOutlined,
   BorderOutlined,
   WalletOutlined,
+  MobileOutlined,
 } from '@ant-design/icons';
 import { logout } from '../api/config';
 import { ownerApi } from '../api/venues';
@@ -27,6 +28,7 @@ import { Brand, useAppBodyClass, useCurrentUser } from './AppLayout';
 import { themeMenuItem } from '../theme/ThemeSwitch';
 import NotificationBell from './NotificationBell';
 import InstallPrompt from './InstallPrompt';
+import { openInstallPrompt, showInstallEntry } from '../pwa';
 import './layout.css';
 import useEdgeSwipe from './useEdgeSwipe';
 
@@ -153,6 +155,9 @@ export default function VenueLayout() {
 
   const userMenu = {
     items: [
+      ...(showInstallEntry()
+        ? [{ key: 'install', icon: <MobileOutlined />, label: t('layout:userMenu.install'), onClick: openInstallPrompt }]
+        : []),
       themeMenuItem(),
       { type: 'divider' },
       {

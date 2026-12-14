@@ -112,5 +112,29 @@
       "score": "Güvenilirlik puanın en az {{target}} olsun",
       "noShow": "Son 10 maçta habersiz gelmeme olmasın"
     }
+  },
+  "emailVerify": {
+    "lead": "Rozet için e-posta adresini onayla. Kodu {{email}} adresine göndereceğiz.",
+    "send": "Doğrulama kodu gönder",
+    "haveCode": "Kodum var",
+    "sent": "Kod {{email}} adresine gönderildi.",
+    "sendError": "Kod gönderilemedi. Biraz sonra tekrar dene.",
+    "enterCode": "{{email}} adresine gelen 6 haneli kodu gir.",
+    "verify": "Onayla",
+    "resend": "Kodu tekrar gönder",
+    "resendIn": "Tekrar gönder ({{seconds}} sn)",
+    "spam": "Mail gelmediyse gereksiz (spam) klasörüne de bak.",
+    "done": "E-posta adresin onaylandı.",
+    "verifyError": "Kod doğrulanamadı. Kodu kontrol et ya da yeni kod iste.",
+    "noEmail": "Hesabında e-posta adresi yok. Önce profiline e-posta ekle.",
+    "addEmail": "E-posta ekle",
+    "pageTitle": "E-posta doğrulama",
+    "checking": "Kod kontrol ediliyor…",
+    "doneTitle": "E-postan onaylandı",
+    "doneText": "Doğrulanmış oyuncu rozetinin e-posta adımı tamamlandı.",
+    "toProfile": "Profilime git",
+    "failTitle": "Doğrulanamadı",
+    "linkInvalid": "Bu link eksik ya da bozuk. Profilinden yeni kod isteyebilirsin.",
+    "retryFromProfile": "Profilden tekrar dene"
   }
 }

@@ -22,6 +22,7 @@ import {
   UserOutlined,
   UsergroupAddOutlined,
   CompassOutlined,
+  MobileOutlined,
 } from '@ant-design/icons';
 import { logout } from '../api/config';
 import { usePlayerPreferencesSync } from '../api/playerSettings';
@@ -31,6 +32,7 @@ import { fullName, getCurrentUser } from '../utils/format';
 import NotificationBell from './NotificationBell';
 import WelcomeTour, { markWelcomeTour } from './WelcomeTour';
 import InstallPrompt from './InstallPrompt';
+import { openInstallPrompt, showInstallEntry } from '../pwa';
 import InvitesButton from './InvitesButton';
 import { themeMenuItem } from '../theme/ThemeSwitch';
 import Logo from '../images/logo.png';
@@ -280,6 +282,9 @@ export default function AppLayout() {
           navigate('/home', { state: { tour: Date.now() } });
         },
       },
+      ...(showInstallEntry()
+        ? [{ key: 'install', icon: <MobileOutlined />, label: t('layout:userMenu.install'), onClick: openInstallPrompt }]
+        : []),
       { type: 'divider' },
       themeMenuItem(),
       { type: 'divider' },

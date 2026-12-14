@@ -35,7 +35,8 @@
     "myTeams": "Takımlarım",
     "settings": "Ayarlar",
     "guide": "Uygulama rehberi",
-    "logout": "Çıkış yap"
+    "logout": "Çıkış yap",
+    "install": "Uygulamayı yükle"
   },
   "header": {
     "menuAria": "Menü",
@@ -111,7 +112,9 @@
     "pushDenied": "Bildirim izni kapalı. Telefonun ayarlarından bu site / uygulama için bildirimlere izin verip tekrar dene.",
     "later": "Daha sonra",
     "never": "Bir daha gösterme",
-    "done": "Tamam"
+    "done": "Tamam",
+    "desktop": "Chrome ya da Edge'de adres çubuğunun sağındaki <strong>Yükle</strong> simgesine tıkla. Telefonda ise siteyi tarayıcıdan açıp menüden <strong>Ana ekrana ekle</strong>'yi seç.",
+    "close": "Kapat"
   },
   "tour": {
     "welcome": {
