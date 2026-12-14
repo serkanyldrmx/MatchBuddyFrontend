@@ -27,6 +27,7 @@ import { CapacityRing, EmptyState, PlayerAvatar } from '../../ui';
 import { apiErrorMessage, fullName, getCurrentUser, isPast, mediaUrl } from '../../utils/format';
 import { cityKey, matchCity } from './cityFilter';
 import MatchCard from '../Post/Post';
+import MyClubCard from '../Football/MyClubCard';
 import './Home.css';
 
 // Etiketler render sırasında çevrilir (home:filters.*, 'all' → common:all)
@@ -483,6 +484,8 @@ function Home() {
         {/* ---------- Yan sütun ---------- */}
         <Col xs={24} xl={8}>
           <div className="mb-side">
+            <MyClubCard />
+
             <Card
               title={
                 <span>

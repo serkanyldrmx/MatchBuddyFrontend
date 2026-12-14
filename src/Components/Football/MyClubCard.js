@@ -1,0 +1,261 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { App, Button, Card, Modal, Select, Skeleton, Space, Table, Tooltip } from 'antd';
+import { FlagOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+import { footballApi } from '../../api/football';
+import { apiErrorMessage } from '../../utils/format';
+import './MyClubCard.css';
+
+// Kulüp renkleri (logo yerine): kaynakta renk yoksa nötr
+const ClubDot = ({ club }) => (
+  <span
+    className="mb-club-dot"
+    style={{
+      background: club?.colour1 || 'var(--mb-primary)',
+      borderColor: club?.colour2 || 'rgba(255,255,255,0.4)',
+    }}
+  />
+);
+
+const ResultChip = ({ result, t }) =>
+  result ? (
+    <Tooltip title={t(`football:resultLong.${result}`)}>
+      <span className={`mb-club-res is-${result}`}>{t(`football:result.${result}`)}</span>
+    </Tooltip>
+  ) : null;
+
+/**
+ * Ana sayfa: oyuncunun tuttuğu gerçek takım (Süper Lig). Son maçlar, sıradaki maçlar ve puan durumu.
+ * Veri ücretsiz kaynaktan (TheSportsDB) sunucuda eşitlenir — docs/football-api.md
+ */
+export default function MyClubCard() {
+  const { t } = useTranslation();
+  const { message } = App.useApp();
+  const [data, setData] = useState(null);
+  const [clubs, setClubs] = useState(null);
+  const [picking, setPicking] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [tableOpen, setTableOpen] = useState(false);
+
+  const load = useCallback(() => {
+    footballApi
+      .myClub()
+      .then(setData)
+      .catch(() => setData({ error: true }));
+  }, []);
+
+  useEffect(() => load(), [load]);
+
+  const needsPicker = picking || (data && !data.error && !data.club);
+  useEffect(() => {
+    if (needsPicker && clubs === null) {
+      footballApi
+        .clubs()
+        .then((r) => setClubs(r?.clubs || []))
+        .catch(() => setClubs([]));
+    }
+  }, [needsPicker, clubs]);
+
+  const save = async (clubId) => {
+    setSaving(true);
+    try {
+      const res = await footballApi.setMyClub(clubId);
+      setData(res);
+      setPicking(false);
+      message.success(t(clubId ? 'football:saved' : 'football:removed'));
+    } catch (e) {
+      message.error(apiErrorMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (data?.error) return null;
+
+  const title = (
+    <span>
+      <FlagOutlined style={{ color: 'var(--mb-primary)', marginRight: 8 }} />
+      {t('football:title')}
+    </span>
+  );
+
+  if (!data) {
+    return (
+      <Card title={title}>
+        <Skeleton active paragraph={{ rows: 3 }} />
+      </Card>
+    );
+  }
+
+  const picker = (
+    <div className="mb-club-pick">
+      <p>{t('football:pickText')}</p>
+      <Select
+        showSearch
+        style={{ width: '100%' }}
+        placeholder={t('football:pickPlaceholder')}
+        loading={clubs === null}
+        disabled={saving}
+        value={data.club?.id}
+        optionFilterProp="label"
+        options={(clubs || []).map((c) => ({
+          value: c.id,
+          label: c.name,
+          club: c,
+        }))}
+        optionRender={(o) => (
+          <span className="mb-club-opt">
+            <ClubDot club={o.data.club} /> {o.data.label}
+          </span>
+        )}
+        onChange={save}
+        notFoundContent={clubs && clubs.length === 0 ? t('football:loading') : undefined}
+      />
+      {picking && (
+        <Space style={{ marginTop: 10 }}>
+          <Button size="small" onClick={() => setPicking(false)}>
+            {t('football:cancel')}
+          </Button>
+          {data.club && (
+            <Button size="small" danger type="text" loading={saving} onClick={() => save(null)}>
+              {t('football:remove')}
+            </Button>
+          )}
+        </Space>
+      )}
+    </div>
+  );
+
+  if (!data.club || picking) {
+    return <Card title={title}>{picker}</Card>;
+  }
+
+  const { club, standing, last = [], next = [], table = [] } = data;
+  const fmt = (d) => dayjs(d).format('D MMM ddd, HH:mm');
+  const opponent = (m) => (m.isHome ? m.awayName : m.homeName);
+
+  return (
+    <Card
+      title={title}
+      className="mb-club"
+      extra={
+        <Button type="link" onClick={() => setPicking(true)}>
+          {t('football:change')}
+        </Button>
+      }
+    >
+      <div className="mb-club-head">
+        <ClubDot club={club} />
+        <div className="mb-club-head__name">
+          <strong>{club.name}</strong>
+          {standing && (
+            <span>
+              {t('football:rank', { rank: standing.rank })} · {t('football:points', { count: standing.points })} ·{' '}
+              {t('football:played', { count: standing.played })}
+            </span>
+          )}
+        </div>
+        {standing?.form?.length > 0 && (
+          <div className="mb-club-form">
+            {standing.form.map((r, i) => (
+              <ResultChip key={i} result={r} t={t} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {!data.ready ? (
+        <p className="mb-club-muted">{t('football:loading')}</p>
+      ) : (
+        <>
+          <h5 className="mb-club-sub">{t('football:next')}</h5>
+          {next.length === 0 ? (
+            <p className="mb-club-muted">{t('football:noNext')}</p>
+          ) : (
+            <div className="mb-club-next">
+              <div className="mb-club-next__vs">
+                {next[0].isLive && <span className="mb-club-live">{t('football:live')}</span>}
+                <strong>{opponent(next[0])}</strong>
+                <span>
+                  {t(next[0].isHome ? 'football:home' : 'football:away')} · {t('football:round', { round: next[0].round })}
+                </span>
+              </div>
+              <div className="mb-club-next__when">{fmt(next[0].kickoff)}</div>
+            </div>
+          )}
+          {next.length > 1 && (
+            <ul className="mb-club-list is-compact">
+              {next.slice(1).map((m) => (
+                <li key={m.id}>
+                  <span className="mb-club-list__date">{fmt(m.kickoff)}</span>
+                  <span className="mb-club-list__teams">
+                    {opponent(m)} <em>({t(m.isHome ? 'football:home' : 'football:away')})</em>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <h5 className="mb-club-sub">{t('football:last')}</h5>
+          {last.length === 0 ? (
+            <p className="mb-club-muted">{t('football:noLast')}</p>
+          ) : (
+            <ul className="mb-club-list">
+              {last.map((m) => (
+                <li key={m.id}>
+                  <span className="mb-club-list__date">{dayjs(m.kickoff).format('D MMM')}</span>
+                  <span className="mb-club-list__teams">
+                    <span className={m.isHome ? 'is-me' : ''}>{m.homeName}</span>
+                    <b>
+                      {m.homeScore} - {m.awayScore}
+                    </b>
+                    <span className={!m.isHome ? 'is-me' : ''}>{m.awayName}</span>
+                  </span>
+                  <ResultChip result={m.result} t={t} />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mb-club-foot">
+            <Button size="small" onClick={() => setTableOpen(true)} disabled={table.length === 0}>
+              {t('football:table')}
+            </Button>
+            {data.updatedAt && <span>{t('football:source', { time: dayjs(data.updatedAt).format('HH:mm') })}</span>}
+          </div>
+        </>
+      )}
+
+      <Modal
+        open={tableOpen}
+        onCancel={() => setTableOpen(false)}
+        footer={null}
+        title={t('football:tableTitle', { season: data.season || '' })}
+        width={640}
+      >
+        <Table
+          size="small"
+          rowKey="clubId"
+          pagination={false}
+          dataSource={table}
+          rowClassName={(r) => (r.clubId === club.id ? 'mb-club-row-me' : '')}
+          scroll={{ x: true }}
+          columns={[
+            { title: t('football:col.rank'), dataIndex: 'rank', width: 40 },
+            { title: t('football:col.club'), dataIndex: 'name' },
+            { title: t('football:col.played'), dataIndex: 'played', align: 'center' },
+            { title: t('football:col.win'), dataIndex: 'win', align: 'center' },
+            { title: t('football:col.draw'), dataIndex: 'draw', align: 'center' },
+            { title: t('football:col.loss'), dataIndex: 'loss', align: 'center' },
+            { title: t('football:col.gd'), dataIndex: 'goalDifference', align: 'center' },
+            { title: t('football:col.points'), dataIndex: 'points', align: 'center', render: (v) => <strong>{v}</strong> },
+          ]}
+        />
+        <p className="mb-club-muted" style={{ marginTop: 12 }}>
+          {t('football:tableNote')}
+        </p>
+      </Modal>
+    </Card>
+  );
+}

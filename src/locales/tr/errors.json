@@ -320,5 +320,7 @@
   "TOURNAMENT_TEAM_RESPOND_FORBIDDEN": "Takım kayıt isteklerini yalnızca turnuvayı düzenleyen yanıtlayabilir.",
   "TOURNAMENT_TEAM_NOT_PENDING": "Bu takımın bekleyen bir kayıt isteği yok.",
   "TOURNAMENT_CHANGE_STADIUM_FORBIDDEN": "Sahayı yalnızca turnuvayı düzenleyen, kayıt açıkken değiştirebilir.",
-  "MATCH_PLAYED_VENUE_LOCKED": "Anlaşmalı bir tesiste oynanmış geçmiş maç silinemez; tesisin kayıtlarında kalması gerekir."
+  "MATCH_PLAYED_VENUE_LOCKED": "Anlaşmalı bir tesiste oynanmış geçmiş maç silinemez; tesisin kayıtlarında kalması gerekir.",
+  "FOOTBALL_CLUB_NOT_FOUND": "Bu kulüp Süper Lig listesinde bulunamadı.",
+  "FOOTBALL_NOT_READY": "Lig verisi henüz yüklenmedi, birazdan tekrar dene."
 }

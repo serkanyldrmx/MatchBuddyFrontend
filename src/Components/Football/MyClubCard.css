@@ -1,0 +1,198 @@
+.mb-club-dot {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid;
+  box-sizing: content-box;
+}
+
+.mb-club-head .mb-club-dot {
+  width: 18px;
+  height: 18px;
+  border-width: 4px;
+}
+
+.mb-club-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mb-club-pick p {
+  margin: 0 0 12px;
+  opacity: 0.8;
+}
+
+.mb-club-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mb-club-head__name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.mb-club-head__name strong {
+  font-size: 16px;
+}
+
+.mb-club-head__name span {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.mb-club-form {
+  display: flex;
+  gap: 3px;
+}
+
+.mb-club-res {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  flex: none;
+}
+
+.mb-club-res.is-W { background: #16a34a; }
+.mb-club-res.is-D { background: #64748b; }
+.mb-club-res.is-L { background: #dc2626; }
+
+.mb-club-sub {
+  margin: 16px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
+
+.mb-club-muted {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.65;
+}
+
+.mb-club-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(var(--mb-primary-rgb), 0.08);
+  border: 1px solid rgba(var(--mb-primary-rgb), 0.18);
+}
+
+.mb-club-next__vs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mb-club-next__vs span {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.mb-club-next__when {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mb-club-live {
+  align-self: flex-start;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #dc2626;
+  color: #fff !important;
+  font-size: 11px !important;
+  opacity: 1 !important;
+}
+
+.mb-club-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mb-club-list.is-compact {
+  margin-top: 8px;
+}
+
+.mb-club-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.mb-club-list__date {
+  flex: none;
+  width: 64px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.mb-club-list.is-compact .mb-club-list__date {
+  width: 120px;
+}
+
+.mb-club-list__teams {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mb-club-list__teams span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mb-club-list__teams .is-me {
+  font-weight: 600;
+}
+
+.mb-club-list__teams em {
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.mb-club-foot {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mb-club-foot span {
+  font-size: 11px;
+  opacity: 0.55;
+}
+
+.mb-club-row-me td {
+  background: rgba(var(--mb-primary-rgb), 0.12) !important;
+  font-weight: 600;
+}
