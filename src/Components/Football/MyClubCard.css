@@ -211,3 +211,21 @@
 .mb-club-row:hover td {
   background: rgba(var(--mb-primary-rgb), 0.06) !important;
 }
+
+/* Son maçlar: rakip adı tek başına; kalan yeri o kullanır */
+.mb-club-list__opp {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-club-list__opp small {
+  margin-left: 4px;
+  color: var(--mb-text-2);
+  font-size: 11px;
+}
+.mb-club-list__teams b {
+  margin-left: auto;
+  white-space: nowrap;
+}

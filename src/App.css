@@ -422,3 +422,15 @@ a {
     transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease, fill 0.25s ease !important;
   }
 }
+
+/* Telefon: uyarılardaki buton yazının yanında yer kaplamasın, alta insin */
+@media (max-width: 575px) {
+  .ant-alert:has(.ant-alert-action) {
+    flex-wrap: wrap;
+  }
+  .ant-alert .ant-alert-action {
+    margin-inline-start: 0;
+    margin-top: 10px;
+    flex-basis: 100%;
+  }
+}

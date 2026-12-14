@@ -7,3 +7,18 @@ export const footballApi = {
   myClub: () => api.get('/api/Football/MyClub').then((r) => r.data),
   setMyClub: (clubId) => api.put('/api/Football/MyClub', { clubId: clubId || null }).then((r) => r.data),
 };
+
+// Kulüp listesi (logo için) — sayfa boyunca bir kez yüklenir
+let clubsPromise = null;
+export const loadClubs = () => {
+  if (!clubsPromise) {
+    clubsPromise = footballApi
+      .clubs()
+      .then((r) => r?.clubs || [])
+      .catch(() => {
+        clubsPromise = null; // sonra tekrar denensin
+        return [];
+      });
+  }
+  return clubsPromise;
+};

@@ -79,5 +79,38 @@
     "accountSettingsLink": "Şifre ve hesap ayarları"
   },
   "loadErrorSession": "Oturum bilgin okunamadı. Çıkış yapıp tekrar giriş yapmayı dene.",
-  "loadErrorHint": "Bağlantında bir sorun olabilir. Biraz sonra tekrar dene."
+  "loadErrorHint": "Bağlantında bir sorun olabilir. Biraz sonra tekrar dene.",
+  "card": {
+    "ovr": "GNL",
+    "mat": "MAÇ",
+    "gol": "GOL",
+    "ast": "AST",
+    "mvp": "MVP",
+    "guv": "GÜV",
+    "ort": "ORT"
+  },
+  "club": {
+    "label": "Tuttuğu takım",
+    "none": "Seçilmedi",
+    "pick": "Takım seç",
+    "change": "Değiştir",
+    "modalTitle": "Tuttuğun takım",
+    "modalHint": "Süper Lig'de tuttuğun takımı seç; ana sayfada son maçları, fikstürü ve puan durumu görünür. Boş bırakırsan kaldırılır.",
+    "placeholder": "Takım ara",
+    "saved": "Takımın güncellendi.",
+    "saveError": "Takım kaydedilemedi.",
+    "notReady": "Lig verisi henüz yüklenmedi, birazdan tekrar dene."
+  },
+  "verify": {
+    "title": "Doğrulanmış oyuncu ol",
+    "doneTitle": "Doğrulanmış oyuncusun",
+    "hint": "Koşulları tamamlayınca adının yanında mavi rozet çıkar; kurucular seni daha kolay kadroya alır.",
+    "doneHint": "Rozetin profilinde ve oyuncu kartında görünüyor. Maçlara gelmeye devam et: puanın düşer ya da gelmezsen rozet kalkar.",
+    "steps": {
+      "email": "E-posta adresini doğrula",
+      "matches": "En az {{target}} maç tamamla",
+      "score": "Güvenilirlik puanın en az {{target}} olsun",
+      "noShow": "Son 10 maçta habersiz gelmeme olmasın"
+    }
+  }
 }

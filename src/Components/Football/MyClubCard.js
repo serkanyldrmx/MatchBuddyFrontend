@@ -133,18 +133,22 @@ function ClubSummary({ data, t }) {
                   <span className="mb-club-list__date">
                     {dayjs(m.kickoff).format("D MMM")}
                   </span>
+                  {/* Rakip odaklı: logo + ad (iç saha / deplasman), skor bizim gözümüzden */}
                   <span className="mb-club-list__teams">
-                    {!m.isHome && <ClubLogo badge={m.homeBadge} size={16} />}
-                    <span className={m.isHome ? "is-me" : ""}>
-                      {m.homeName}
+                    <ClubLogo
+                      badge={m.isHome ? m.awayBadge : m.homeBadge}
+                      size={16}
+                    />
+                    <span className="mb-club-list__opp">
+                      {m.isHome ? m.awayName : m.homeName}
+                      <small>
+                        {m.isHome ? t("football:homeShort") : t("football:awayShort")}
+                      </small>
                     </span>
                     <b>
-                      {m.homeScore} - {m.awayScore}
+                      {m.isHome ? m.homeScore : m.awayScore} -{" "}
+                      {m.isHome ? m.awayScore : m.homeScore}
                     </b>
-                    <span className={!m.isHome ? "is-me" : ""}>
-                      {m.awayName}
-                    </span>
-                    {m.isHome && <ClubLogo badge={m.awayBadge} size={16} />}
                   </span>
                   <ResultChip result={m.result} t={t} />
                 </li>

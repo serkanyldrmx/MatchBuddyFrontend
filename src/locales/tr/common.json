@@ -96,5 +96,9 @@
     "directionsGoogle": "Yol tarifi (Google Haritalar)",
     "appleMaps": "Apple Haritalar",
     "venueLocation": "Saha konumu"
+  },
+  "verified": {
+    "label": "Doğrulanmış oyuncu",
+    "tip": "Doğrulanmış oyuncu: e-postası doğrulanmış, maçlarına düzenli geliyor ve güvenilirlik puanı yüksek."
   }
 }

@@ -49,7 +49,7 @@
   margin-top: 12px;
 }
 
-.mb-profile-hero__tags span {
+.mb-profile-hero__tags > span:not(.ant-tooltip-open):not(.mb-rel) {
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(7, 11, 18, 0.6);
@@ -69,7 +69,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.mb-profile-hero__rating span {
+.mb-profile-hero__rating > span {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.4px;
@@ -77,7 +77,7 @@
   color: var(--mb-text-2);
 }
 
-.mb-profile-hero__rating strong {
+.mb-profile-hero__rating > strong {
   font-family: var(--mb-display);
   font-size: 64px;
   font-weight: 800;
@@ -219,10 +219,10 @@
     row-gap: 2px;
     padding: 12px 16px;
   }
-  .mb-profile-hero__rating span {
+  .mb-profile-hero__rating > span {
     grid-column: 1;
   }
-  .mb-profile-hero__rating strong {
+  .mb-profile-hero__rating > strong {
     grid-column: 1;
     font-size: 44px;
     margin-bottom: 0;
@@ -266,5 +266,433 @@
   .mb-upload-row > .ant-space {
     flex: 1 1 180px;
     min-width: 0;
+  }
+}
+
+/* ---------- Profilim: büyük saha kartı + oyuncu kartı ---------- */
+.mb-profile-hero--big {
+  padding: 40px 44px;
+  min-height: 340px;
+  align-items: stretch;
+}
+.mb-profile-hero--big .mb-profile-hero__id {
+  align-items: center;
+  flex: 1 1 420px;
+}
+.mb-profile-hero--big h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mb-profile-hero__info .mb-pp-counts {
+  display: flex;
+  gap: 18px;
+  margin-top: 12px;
+}
+.mb-profile-hero__info .mb-pp-counts button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: rgba(var(--mb-text-rgb), 0.85);
+  cursor: pointer;
+  font-size: 15px;
+}
+.mb-profile-hero__info .mb-pp-counts button:hover strong {
+  color: var(--mb-primary);
+}
+.mb-profile-hero__info .mb-pp-counts strong {
+  color: #fff;
+  font-size: 17px;
+}
+.mb-profile-hero__tags {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.mb-profile-club {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 14px;
+  background: rgba(7, 11, 18, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.mb-profile-club img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.mb-profile-club > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+.mb-profile-club small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mb-text-2);
+}
+.mb-profile-club strong {
+  color: #fff;
+}
+.mb-profile-club strong.is-empty {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 500;
+}
+
+/* FIFA tarzı oyuncu kartı */
+.mb-fut {
+  position: relative;
+  width: 240px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  border-radius: 22px 22px 40px 40px;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(var(--mb-primary-rgb), 0.35), transparent 60%),
+    linear-gradient(160deg, #1c2a1f 0%, #0b120d 55%, #070b12 100%);
+  border: 2px solid rgba(var(--mb-primary-rgb), 0.55);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.mb-fut__top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.mb-fut__ovr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+.mb-fut__ovr strong {
+  font-family: var(--mb-display);
+  font-size: 46px;
+  font-weight: 800;
+  color: var(--mb-primary);
+}
+.mb-fut__ovr span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.mb-fut__badges {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.mb-fut__badges img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+.mb-fut__photo {
+  margin-top: -18px;
+}
+.mb-fut__photo .ant-avatar {
+  box-shadow: 0 0 0 3px var(--mb-primary), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.mb-fut__name {
+  width: 100%;
+  text-align: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(var(--mb-primary-rgb), 0.35);
+  font-family: var(--mb-display);
+  font-size: 22px;
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb-fut__stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 4px;
+}
+.mb-fut__stats span {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.mb-fut__stats strong {
+  font-size: 17px;
+  color: #fff;
+}
+
+/* Doğrulanmış oyuncu ilerlemesi */
+.mb-verify-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mb-verify-hint {
+  margin: 0 0 10px;
+  color: var(--mb-text-2);
+  font-size: 13px;
+}
+.mb-verify-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mb-verify-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.mb-verify-list li .anticon {
+  color: rgba(var(--mb-text-rgb), 0.25);
+}
+.mb-verify-list li.is-met .anticon {
+  color: #1d9bf0;
+}
+.mb-verify-list li.is-met span {
+  color: var(--mb-text-2);
+}
+.mb-verify-list em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--mb-text-2);
+}
+
+@media (max-width: 767px) {
+  .mb-profile-hero--big {
+    padding: 24px 18px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mb-profile-hero--big .mb-profile-hero__id {
+    flex-basis: auto;
+    align-items: flex-start;
+  }
+  .mb-profile-hero--big h1 {
+    font-size: 32px;
+  }
+  .mb-fut {
+    align-self: center;
+    width: min(260px, 100%);
+  }
+}
+
+/* Saha kartı üç sütun: kimlik | orta yuvarlak (takım) | oyuncu kartı */
+.mb-profile-hero--big {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.mb-profile-hero--big .mb-fut {
+  justify-self: end;
+}
+.mb-profile-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.mb-profile-center__crest {
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.mb-profile-center__crest img {
+  width: 124px;
+  height: 124px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+}
+.mb-profile-center__crest.is-empty span {
+  font-size: 48px;
+  opacity: 0.5;
+}
+.mb-profile-center small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mb-text-2);
+}
+.mb-profile-center strong {
+  color: #fff;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.mb-profile-center strong.is-empty {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 500;
+}
+@media (max-width: 1100px) {
+  .mb-profile-center__crest {
+    width: 120px;
+    height: 120px;
+  }
+  .mb-profile-center__crest img {
+    width: 84px;
+    height: 84px;
+  }
+}
+@media (max-width: 767px) {
+  .mb-profile-hero--big {
+    display: flex;
+    flex-direction: column;
+  }
+  .mb-profile-hero--big .mb-fut {
+    justify-self: auto;
+  }
+}
+
+/* İsim yanındaki güvenilirlik kalkanı (doğrulanmamış oyuncu) */
+.mb-name-rel .mb-rel {
+  font-family: var(--mb-font, inherit);
+  font-style: normal;
+  font-size: 15px;
+  line-height: 26px;
+  padding: 2px 12px;
+  text-transform: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.mb-profile-hero--big h1 {
+  flex-wrap: nowrap;
+}
+.mb-profile-hero--big .mb-name-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mb-name-rel {
+  flex: none;
+  display: inline-flex;
+}
+/* Rozet ismin son kelimesinin hemen yanında dursun (isim kaydırılsa da) */
+.mb-profile-hero--big h1 {
+  display: block;
+}
+.mb-profile-hero--big h1 .mb-verified,
+.mb-profile-hero--big h1 .mb-name-rel {
+  margin-left: 10px;
+  vertical-align: middle;
+  position: relative;
+  top: -4px;
+}
+.mb-name-last {
+  white-space: nowrap;
+}
+
+/* ---------- Profilim: telefon düzeni ---------- */
+@media (max-width: 767px) {
+  .mb-profile-hero--big {
+    gap: 18px;
+    padding: 22px 16px;
+    min-height: 0;
+  }
+  .mb-profile-hero--big .mb-profile-hero__id {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+  .mb-profile-hero--big .mb-profile-hero__info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mb-profile-hero--big h1 {
+    font-size: 30px;
+    text-align: center;
+  }
+  .mb-profile-hero--big h1 .mb-verified,
+  .mb-profile-hero--big h1 .mb-name-rel {
+    top: -3px;
+    margin-left: 8px;
+  }
+  .mb-name-rel .mb-rel {
+    font-size: 13px;
+    line-height: 22px;
+    padding: 1px 10px;
+  }
+  .mb-profile-hero__info .mb-pp-counts,
+  .mb-profile-hero--big .mb-profile-hero__tags {
+    justify-content: center;
+  }
+
+  /* Takım: tek satırlık şerit (logo | etiket + ad | Değiştir) */
+  .mb-profile-center {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'crest label btn' 'crest name btn';
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 0;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgba(7, 11, 18, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .mb-profile-center__crest {
+    grid-area: crest;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+  }
+  .mb-profile-center__crest img {
+    width: 48px;
+    height: 48px;
+  }
+  .mb-profile-center__crest.is-empty span {
+    font-size: 30px;
+  }
+  .mb-profile-center small {
+    grid-area: label;
+    align-self: end;
+  }
+  .mb-profile-center strong {
+    grid-area: name;
+    align-self: start;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mb-profile-center .ant-btn {
+    grid-area: btn;
+  }
+}
+@media (max-width: 767px) {
+  /* Fotoğraf zaten oyuncu kartında: telefonda kimlik bölümünde tekrar gösterme */
+  .mb-profile-hero--big .mb-profile-hero__id > .ant-avatar {
+    display: none;
   }
 }

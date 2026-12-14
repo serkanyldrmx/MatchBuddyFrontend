@@ -15,7 +15,8 @@ import dayjs from 'dayjs';
 import { Trans, useTranslation } from 'react-i18next';
 import { emit, REPORT_REASONS, socialApi, SOCIAL_CHANGED } from '../../api/social';
 import { useMessages } from '../../messaging/MessagesContext';
-import { EmptyState, PlayerAvatar, ReliabilityBadge, Stat } from '../../ui';
+import { EmptyState, PlayerAvatar, ReliabilityBadge, Stat, VerifiedBadge } from '../../ui';
+import { loadClubs } from '../../api/football';
 import { reliabilityApi } from '../../api/reliability';
 import { apiErrorMessage, fullName, getCurrentUser, isErrorCode } from '../../utils/format';
 import FollowButton, { PlayerLink } from './FollowButton';
@@ -23,7 +24,7 @@ import '../User/User.css';
 import './PlayerProfile.css';
 
 /** Takipçi / takip edilen listesi (modal) */
-function FollowListModal({ playerId, kind, name, onClose }) {
+export function FollowListModal({ playerId, kind, name, onClose }) {
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -94,6 +95,10 @@ export default function PlayerProfile() {
   const [details, setDetails] = useState('');
   const [reporting, setReporting] = useState(false);
   const [reliability, setReliability] = useState(null);
+  const [clubs, setClubs] = useState([]);
+  useEffect(() => {
+    loadClubs().then(setClubs);
+  }, []);
 
   const load = useCallback(
     (silent) => {
@@ -248,8 +253,22 @@ export default function PlayerProfile() {
           <PlayerAvatar player={player} size={112} />
           <div>
             <span className="mb-profile-hero__eyebrow">{t('social:profile.eyebrow')}</span>
-            <h1>{name}</h1>
+            <h1 className="mb-pp-name">
+              {name}
+              {reliability?.verified && <VerifiedBadge size={26} />}
+            </h1>
             <span className="mb-profile-hero__user">@{player.userName}</span>
+            {profile.favoriteClubId && (
+              <div className="mb-profile-club">
+                {clubs.find((c) => c.id === profile.favoriteClubId)?.badge && (
+                  <img src={`${clubs.find((c) => c.id === profile.favoriteClubId).badge}/tiny`} alt="" />
+                )}
+                <span>
+                  <small>{t('profile:club.label')}</small>
+                  <strong>{profile.favoriteClubName}</strong>
+                </span>
+              </div>
+            )}
             <div className="mb-pp-chips">
               {profile.isMutual && <span className="mb-chip is-live">{t('social:follow.friends')}</span>}
               {!profile.isMutual && profile.followsMe && <span className="mb-chip is-pending">{t('social:friends.followsYou')}</span>}

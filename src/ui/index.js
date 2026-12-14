@@ -8,6 +8,7 @@ import './common.css';
 
 export { default as BallLoader, PageLoader } from './BallLoader';
 export { default as ReliabilityBadge } from './ReliabilityBadge';
+export { default as VerifiedBadge } from './VerifiedBadge';
 
 const { Title, Text } = Typography;
 

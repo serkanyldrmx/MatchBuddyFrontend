@@ -556,3 +556,18 @@
     height: 240px;
   }
 }
+
+@media (max-width: 575px) {
+  /* Saat aralığı ("10:00–01:00") kesilmesin: kısa çizgiden sonra alt satıra geçebilir */
+  .mb-vd-info__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mb-vd-info__stats strong {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+}

@@ -1693,3 +1693,15 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+@media (max-width: 575px) {
+  /* Takım adı kesilmesin: en fazla iki satıra kaydır */
+  .mb-scoreboard__team strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 15px;
+  }
+}
