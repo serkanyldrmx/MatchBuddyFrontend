@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { App, Avatar, Button, Dropdown, Result, Select, Skeleton, Table, Tabs, Tooltip } from 'antd';
+import { Alert, App, Avatar, Button, Dropdown, Modal, Result, Select, Skeleton, Table, Tabs, Tooltip } from 'antd';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   ArrowLeftOutlined,
   CalendarOutlined,
+  CheckOutlined,
+  ClockCircleOutlined,
+  CloseOutlined,
   CrownFilled,
   DeleteOutlined,
   EditOutlined,
@@ -14,7 +17,8 @@ import {
   TeamOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons';
-import { FIXTURE_STATUS, tournamentsApi, TOURNAMENT_STATUS } from '../../api/tournaments';
+import { api } from '../../api/config';
+import { FIXTURE_STATUS, isStadiumCleared, STADIUM_APPROVAL, tournamentsApi, TOURNAMENT_STATUS } from '../../api/tournaments';
 import { EmptyState, PlayerAvatar } from '../../ui';
 import { apiErrorMessage, formatDate, formatDateTime, formatTime, fullName } from '../../utils/format';
 import { PlayerLink } from '../Social/FollowButton';
@@ -198,19 +202,33 @@ function StandingsTab({ tour, myTeamIds }) {
 }
 
 /* ---------------- Takımlar ---------------- */
-function TeamsTab({ tour, onWithdraw }) {
+function TeamsTab({ tour, onWithdraw, onRespond, responding }) {
   const { t } = useTranslation();
   const teams = tour.teams || [];
   if (!teams.length) {
     return <EmptyState description={t('tournaments:teams.empty')} />;
   }
   const regOpen = tour.status === TOURNAMENT_STATUS.REGISTRATION;
+  const pendingCount = teams.filter((x) => x.isApproved === false).length;
+  // Onay bekleyenler üstte (organizatör hemen görsün)
+  const ordered = [...teams].sort((a, b) => (a.isApproved === false ? 0 : 1) - (b.isApproved === false ? 0 : 1));
   return (
+    <>
+    {tour.canManage && regOpen && pendingCount > 0 && (
+      <Alert
+        type="warning"
+        showIcon
+        icon={<ClockCircleOutlined />}
+        style={{ marginBottom: 16 }}
+        message={t('tournaments:pending.sectionTitle', { count: pendingCount })}
+      />
+    )}
     <div className="mb-tm-grid">
-      {teams.map((team) => {
+      {ordered.map((team) => {
+        const pending = team.isApproved === false;
         const isWinner = tour.winner?.teamId === team.teamId;
         return (
-          <div key={team.teamId} className={`mb-tm-card ${team.isMine ? 'is-mine' : ''} ${isWinner ? 'is-winner' : ''}`}>
+          <div key={team.teamId} className={`mb-tm-card ${team.isMine ? 'is-mine' : ''} ${isWinner ? 'is-winner' : ''} ${pending ? 'is-pending' : ''}`}>
             <div className="mb-tm-card__head">
               <span className="mb-tm-card__badge">{(team.teamName || '?').charAt(0).toUpperCase()}</span>
               <div className="mb-tm-card__title">
@@ -236,17 +254,50 @@ function TeamsTab({ tour, onWithdraw }) {
               )}
             </div>
             <div className="mb-tm-card__footer">
-              {team.isMine ? <span className="mb-chip is-approved">{t('tournaments:teams.yourTeam')}</span> : <span />}
-              {regOpen && (team.isMine || tour.canManage) && (
-                <Button size="small" type="text" danger icon={<LogoutOutlined />} onClick={() => onWithdraw(team)}>
-                  {t('tournaments:teams.withdraw')}
-                </Button>
+              {pending ? (
+                <Tooltip title={team.isMine && !tour.canManage ? t('tournaments:pending.yourRequest') : ''}>
+                  <span className="mb-chip is-pending">{t('tournaments:pending.chip')}</span>
+                </Tooltip>
+              ) : team.isMine ? (
+                <span className="mb-chip is-approved">{t('tournaments:teams.yourTeam')}</span>
+              ) : (
+                <span />
+              )}
+              {regOpen && pending && tour.canManage ? (
+                <span className="mb-tm-card__actions">
+                  <Button
+                    size="small"
+                    danger
+                    icon={<CloseOutlined />}
+                    loading={responding === `reject-${team.teamId}`}
+                    onClick={() => onRespond(team, false)}
+                  >
+                    {t('tournaments:pending.reject')}
+                  </Button>
+                  <Button
+                    size="small"
+                    type="primary"
+                    icon={<CheckOutlined />}
+                    loading={responding === `approve-${team.teamId}`}
+                    onClick={() => onRespond(team, true)}
+                  >
+                    {t('tournaments:pending.approve')}
+                  </Button>
+                </span>
+              ) : (
+                regOpen &&
+                (team.isMine || tour.canManage) && (
+                  <Button size="small" type="text" danger icon={<LogoutOutlined />} onClick={() => onWithdraw(team)}>
+                    {t('tournaments:teams.withdraw')}
+                  </Button>
+                )
               )}
             </div>
           </div>
         );
       })}
     </div>
+    </>
   );
 }
 
@@ -261,6 +312,7 @@ function JoinPanel({ tour, onJoin, joining }) {
     setTeamId(eligible.length === 1 ? eligible[0].teamId : undefined);
   }, [eligible]);
 
+  if (!isStadiumCleared(tour)) return <span className="mb-tr-hint">{t('tournaments:approval.waitingForOthers')}</span>;
   if (full) return <span className="mb-tr-hint">{t('tournaments:join.full')}</span>;
 
   if (!eligible.length) {
@@ -305,6 +357,11 @@ export default function TournamentDetail() {
   const [joining, setJoining] = useState(false);
   const [resultFixture, setResultFixture] = useState(null);
   const [dateFixture, setDateFixture] = useState(null);
+  const [responding, setResponding] = useState(null);
+  const [stadiumModal, setStadiumModal] = useState(false);
+  const [stadiums, setStadiums] = useState(null);
+  const [stadiumPick, setStadiumPick] = useState();
+  const [savingStadium, setSavingStadium] = useState(false);
 
   const load = useCallback(
     async (silent) => {
@@ -364,6 +421,7 @@ export default function TournamentDetail() {
   const defaultTab = regOpen ? 'teams' : 'fixtures';
   const activeTab = tab || defaultTab;
   const myRegistered = (tour.teams || []).filter((x) => x.isMine);
+  const cleared = isStadiumCleared(tour);
   const minTeams = league ? 3 : 2;
 
   const run = async (fn, okText, errText) => {
@@ -402,6 +460,48 @@ export default function TournamentDetail() {
         if (await run(() => tournamentsApi.withdrawTeam(tour.tournamentId, team.teamId), t('tournaments:detail.withdrawSuccess'), t('tournaments:detail.withdrawError'))) load(true);
       },
     });
+
+  const respond = (team, approve) => {
+    const go = async () => {
+      setResponding(`${approve ? 'approve' : 'reject'}-${team.teamId}`);
+      const ok = await run(
+        () => tournamentsApi.respondTeam(tour.tournamentId, team.teamId, approve),
+        '',
+        t(approve ? 'tournaments:pending.approveError' : 'tournaments:pending.rejectError')
+      );
+      setResponding(null);
+      if (ok) load(true);
+    };
+    if (approve) return go();
+    return modal.confirm({
+      title: t('tournaments:pending.rejectConfirm', { name: team.teamName }),
+      okText: t('tournaments:pending.reject'),
+      okButtonProps: { danger: true },
+      cancelText: t('common:actions.cancel'),
+      onOk: go,
+    });
+  };
+
+  const openStadiumModal = () => {
+    setStadiumPick(tour.stadiumApproval === STADIUM_APPROVAL.REJECTED ? undefined : tour.stadium?.stadiumId);
+    setStadiumModal(true);
+    if (!stadiums) {
+      api
+        .get('/api/Stadium/GetStadiumList')
+        .then((r) => setStadiums(Array.isArray(r.data) ? r.data : []))
+        .catch(() => setStadiums([]));
+    }
+  };
+
+  const saveStadium = async () => {
+    setSavingStadium(true);
+    const ok = await run(() => tournamentsApi.changeStadium(tour.tournamentId, stadiumPick), '', t('tournaments:approval.changeStadiumError'));
+    setSavingStadium(false);
+    if (ok) {
+      setStadiumModal(false);
+      load(true);
+    }
+  };
 
   const start = () =>
     modal.confirm({
@@ -495,7 +595,7 @@ export default function TournamentDetail() {
   tabs.push({
     key: 'teams',
     label: t('tournaments:detail.tabs.teams', { count: tour.teams?.length ?? tour.teamCount ?? 0 }),
-    children: <TeamsTab tour={tour} onWithdraw={withdraw} />,
+    children: <TeamsTab tour={tour} onWithdraw={withdraw} onRespond={respond} responding={responding} />,
   });
 
   return (
@@ -543,6 +643,36 @@ export default function TournamentDetail() {
           </div>
         )}
 
+        {regOpen && !cleared && (
+          <Alert
+            className="mb-tr-approval"
+            type={tour.stadiumApproval === STADIUM_APPROVAL.REJECTED ? 'error' : 'info'}
+            showIcon
+            icon={tour.stadiumApproval === STADIUM_APPROVAL.REJECTED ? <CloseOutlined /> : <ClockCircleOutlined />}
+            style={{ marginTop: 16 }}
+            message={
+              tour.stadiumApproval === STADIUM_APPROVAL.REJECTED
+                ? t('tournaments:approval.rejectedTitle')
+                : t('tournaments:approval.pendingTitle')
+            }
+            description={
+              <>
+                {tour.stadiumApproval === STADIUM_APPROVAL.REJECTED
+                  ? t('tournaments:approval.rejectedText')
+                  : t('tournaments:approval.pendingText', { stadium: tour.stadium?.stadiumName || '' })}
+                {tour.stadiumRejectReason && <div>{t('tournaments:approval.reason', { reason: tour.stadiumRejectReason })}</div>}
+              </>
+            }
+            action={
+              tour.canManage && (
+                <Button size="small" icon={<EnvironmentOutlined />} onClick={openStadiumModal}>
+                  {t('tournaments:approval.changeStadium')}
+                </Button>
+              )
+            }
+          />
+        )}
+
         {regOpen && (
           <div className="mb-tr-hero__actions">
             <JoinPanel tour={tour} onJoin={join} joining={joining} />
@@ -551,7 +681,7 @@ export default function TournamentDetail() {
               {tour.canManage && (
                 <>
                   <Tooltip title={tour.teamCount < minTeams ? t('tournaments:detail.minTeams', { count: minTeams }) : ''}>
-                    <Button type="primary" icon={<PlayCircleOutlined />} disabled={tour.teamCount < minTeams} onClick={start}>
+                    <Button type="primary" icon={<PlayCircleOutlined />} disabled={!cleared || tour.teamCount < minTeams} onClick={start}>
                       {t('tournaments:detail.start')}
                     </Button>
                   </Tooltip>
@@ -578,6 +708,29 @@ export default function TournamentDetail() {
           load(true);
         }}
       />
+      <Modal
+        open={stadiumModal}
+        title={t('tournaments:approval.changeStadiumTitle')}
+        okText={t('common:actions.save')}
+        cancelText={t('common:actions.cancel')}
+        confirmLoading={savingStadium}
+        onOk={saveStadium}
+        onCancel={() => setStadiumModal(false)}
+        destroyOnClose
+      >
+        <p className="mb-tr-hint">{t('tournaments:approval.changeStadiumHint')}</p>
+        <Select
+          allowClear
+          showSearch
+          loading={!stadiums}
+          optionFilterProp="label"
+          style={{ width: '100%' }}
+          placeholder={t('tournaments:create.pitchPlaceholder')}
+          value={stadiumPick}
+          onChange={setStadiumPick}
+          options={(stadiums || []).map((s) => ({ value: s.stadiumId, label: s.stadiumName }))}
+        />
+      </Modal>
       <DateModal
         fixture={dateFixture}
         onClose={() => setDateFixture(null)}

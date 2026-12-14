@@ -96,7 +96,9 @@ export function useOwnerData(loader, deps = []) {
         const data = await loaderRef.current(venueId);
         if (id === seq.current) setState({ data, loading: false, error: null });
       } catch (e) {
-        if (id === seq.current) setState((s) => ({ ...s, loading: false, error: apiErrorMessage(e, i18n.t('owner:shared.loadFailed')) }));
+        // Görünür yüklemede hata: eski görünümün verisi (ör. başka sekmenin satırları) yeni görünümde kalmasın
+        if (id === seq.current)
+          setState((s) => ({ data: silent ? s.data : null, loading: false, error: apiErrorMessage(e, i18n.t('owner:shared.loadFailed')) }));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

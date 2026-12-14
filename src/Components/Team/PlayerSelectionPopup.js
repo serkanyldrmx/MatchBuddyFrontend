@@ -101,8 +101,9 @@ const PlayerSelectionPopup = ({ visible, onClose, team, onSave }) => {
       // Kurucu kadrodan çıkarılamaz (sunucu da korur); ayrılmak için "Takımdan ayrıl"
       const creator = team.createdByPlayerId;
       const ids = creator && (team.playerId || []).includes(creator) && !selected.includes(creator) ? [...selected, creator] : selected;
-      await api.post('/api/Team/SaveTeamByPlayerId', { teamId: team.teamId, playerIds: ids });
-      message.success(t('team:editSquad.success'));
+      const res = await api.post('/api/Team/SaveTeamByPlayerId', { teamId: team.teamId, playerIds: ids });
+      const invited = res.data?.invited || 0;
+      message.success(invited > 0 ? t('team:editSquad.successInvited', { count: invited }) : t('team:editSquad.success'));
       onSave?.();
       onClose();
     } catch (e) {

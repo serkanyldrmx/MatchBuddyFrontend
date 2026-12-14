@@ -2014,3 +2014,34 @@
 .mb-owner-reliability.is-risky { border-color: rgba(250, 140, 22, 0.6); background: rgba(250, 140, 22, 0.08); }
 .mb-owner-reliability__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; }
 .mb-owner-reliability ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--mb-text-2); }
+
+/* Turnuva talepleri (OwnerTournaments) */
+.mb-owner-tournaments {
+  display: grid;
+  gap: 12px;
+}
+.mb-owner-tournament__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.mb-owner-tournament__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--mb-text-2);
+  margin-bottom: 8px;
+}
+.mb-owner-tournament__by {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.mb-owner-tournament__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}

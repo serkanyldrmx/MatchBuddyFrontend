@@ -1,6 +1,6 @@
 import './App.css';
 import './mobile.css';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { App as AntApp } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { antdLocaleFor } from './i18n';
@@ -18,6 +18,7 @@ import OwnerVenue from './owner/OwnerVenue';
 import OwnerPitches from './owner/OwnerPitches';
 import OwnerPricing from './owner/OwnerPricing';
 import OwnerReviews from './owner/OwnerReviews';
+import OwnerTournaments from './owner/OwnerTournaments';
 import OwnerFinance from './owner/OwnerFinance';
 import Venues from './Components/Venues/Venues';
 import VenueDetail from './Components/Venues/VenueDetail';
@@ -68,6 +69,13 @@ import Stadium from './Components/Stadium/Stadium';
 import { RouteScrollTop } from './utils/scrollTop';
 import EmailCenter from './Components/Email/EmailCenter';
 
+// Maçtan maça geçişte (bildirim, mesaj linki) sayfa yeniden kurulsun: eski maçın skor/istatistik formu,
+// "bulunamadı" durumu ve sekmesi yeni maça taşınmasın
+function MatchDetailsRoute() {
+  const { matchId } = useParams();
+  return <MatchDetails key={matchId} />;
+}
+
 function App() {
   // Dil değişince antd bileşen metinleri (DatePicker, Table vb.) de güncellenir
   const { i18n } = useTranslation();
@@ -102,7 +110,7 @@ function App() {
               <Route element={<PrivateRoute role={ROLE.PLAYER} />}>
                 <Route element={<AppLayout />}>
                   <Route path="/home" element={<Home />} />
-                  <Route path="/match-details/:matchId" element={<MatchDetails />} />
+                  <Route path="/match-details/:matchId" element={<MatchDetailsRoute />} />
                   <Route path="/venues" element={<Venues />} />
                   <Route path="/venues/:stadiumId" element={<VenueDetail />} />
                   <Route path="/matches/new" element={<CreateMatch />} />
@@ -154,6 +162,7 @@ function App() {
                   <Route path="pricing" element={<OwnerPricing />} />
                   <Route path="campaigns" element={<Navigate to="/venue/pricing" replace />} />
                   <Route path="reviews" element={<OwnerReviews />} />
+                  <Route path="tournaments" element={<OwnerTournaments />} />
                   <Route path="finance" element={<OwnerFinance />} />
                   <Route path="settings" element={<OwnerSettings />} />
                 </Route>

@@ -41,10 +41,13 @@
   },
   "create": {
     "back": "Takımlara dön",
-    "subtitle": "Takımına bir isim ver ve oyuncularını seç.",
+    "subtitle": "Takımına bir isim ver ve oyuncularını davet et. Kabul edenler takıma katılır.",
     "selectAtLeastOne": "En az bir oyuncu seçin.",
     "error": "Takım oluşturulamadı.",
     "success": "Takım oluşturuldu.",
+    "successInvited_one": "Takım oluşturuldu. Seçtiğin oyuncuya davet gönderildi; kabul ederse takıma katılır.",
+    "successInvited_other": "Takım oluşturuldu. Seçtiğin {{count}} oyuncuya davet gönderildi; kabul edenler takıma katılır.",
+    "inviteHint": "Seçtiğin oyunculara takım daveti gider; kabul edenler takıma katılır.",
     "infoTitle": "Takım bilgileri",
     "teamName": "Takım adı",
     "teamNameRequired": "Takım adı zorunludur.",
@@ -67,6 +70,8 @@
     "title": "Kadroyu düzenle · {{name}}",
     "atLeastOne": "Takımda en az bir oyuncu olmalı.",
     "success": "Kadro güncellendi.",
+    "successInvited_one": "Kadro güncellendi. Yeni oyuncuya davet gönderildi; kabul ederse takıma katılır.",
+    "successInvited_other": "Kadro güncellendi. {{count}} yeni oyuncuya davet gönderildi; kabul edenler takıma katılır.",
     "error": "Kadro güncellenemedi.",
     "save_one": "Kaydet ({{count}} oyuncu)",
     "save_other": "Kaydet ({{count}} oyuncu)"

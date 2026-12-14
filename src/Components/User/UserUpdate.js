@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { App, Avatar, Button, Card, Col, Form, Input, InputNumber, Row, Space, Typography, Upload } from 'antd';
+import { App, Avatar, Button, Card, Col, Form, Input, InputNumber, Row, Select, Space, Typography, Upload } from 'antd';
 import { EditOutlined, SettingOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/config';
@@ -12,6 +12,7 @@ import { ACCEPTED_IMAGE_ACCEPT, imageError, preparedImageError, prepareImage } f
 import { usePublicParams } from '../../api/parameters';
 import './User.css';
 import { phoneDigits, phoneRule, toStoredPhone } from '../../utils/phone';
+import { provinceOptions } from '../../utils/provinces';
 
 const { Text } = Typography;
 
@@ -43,6 +44,7 @@ function UserUpdate() {
           email: r.data.email,
           phoneNumber: phoneDigits(r.data.phoneNumber),
           address: r.data.address,
+          city: r.data.city || undefined,
           size: r.data.size || null,
           weight: r.data.weight || null,
           age: r.data.age || null,
@@ -90,6 +92,7 @@ function UserUpdate() {
         Email: values.email,
         PhoneNumber: toStoredPhone(values.phoneNumber), // isteğe bağlı
         Address: values.address,
+        City: values.city || null,
         Size: values.size || 0,
         Weight: values.weight || 0,
         Age: values.age || 0,
@@ -174,6 +177,11 @@ function UserUpdate() {
                 <Col xs={24} sm={12}>
                   <Form.Item name="address" label={t('profile:fields.address')}>
                     <Input maxLength={200} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12}>
+                  <Form.Item name="city" label={t('profile:fields.city')} extra={t('profile:fields.cityHint')}>
+                    <Select allowClear showSearch optionFilterProp="label" options={provinceOptions()} placeholder={t('profile:fields.cityPlaceholder')} />
                   </Form.Item>
                 </Col>
               </Row>

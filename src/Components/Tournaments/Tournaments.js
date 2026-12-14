@@ -4,7 +4,7 @@ import { App, Button, Progress, Segmented, Skeleton } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { CalendarOutlined, CrownFilled, EnvironmentOutlined, PlusOutlined, TeamOutlined, TrophyOutlined } from '@ant-design/icons';
 import { api } from '../../api/config';
-import { tournamentsApi, TOURNAMENT_STATUS } from '../../api/tournaments';
+import { STADIUM_APPROVAL, tournamentsApi, TOURNAMENT_STATUS } from '../../api/tournaments';
 import { EmptyState, MetaItem, PageHeader, PlayerAvatar } from '../../ui';
 import { apiErrorMessage, formatDateTime, getCurrentUser } from '../../utils/format';
 import { PlayerLink } from '../Social/FollowButton';
@@ -26,6 +26,7 @@ function TournamentCard({ t: tour, onOpen }) {
   const pct = tour.maxTeams ? Math.min(Math.round((tour.teamCount / tour.maxTeams) * 100), 100) : 0;
   const full = tour.maxTeams && tour.teamCount >= tour.maxTeams;
   const mine = tour.myTeamIds?.length > 0;
+  const me = getCurrentUser();
 
   return (
     <div
@@ -41,6 +42,15 @@ function TournamentCard({ t: tour, onOpen }) {
         </span>
         <div className="mb-tr-card__chips">
           {mine && <span className="mb-chip is-approved">{t('tournaments:card.yourTeamJoined')}</span>}
+          {tour.stadiumApproval === STADIUM_APPROVAL.PENDING && (
+            <span className="mb-chip is-pending">{t('tournaments:approval.pendingChip')}</span>
+          )}
+          {tour.stadiumApproval === STADIUM_APPROVAL.REJECTED && (
+            <span className="mb-chip is-rejected">{t('tournaments:approval.rejectedChip')}</span>
+          )}
+          {tour.pendingTeamCount > 0 && tour.createdBy?.playerId === me?.playerId && (
+            <span className="mb-chip is-pending">{t('tournaments:pending.cardPending', { count: tour.pendingTeamCount })}</span>
+          )}
           <TournamentStatusChip status={tour.status} />
         </div>
       </div>

@@ -14,6 +14,7 @@ import {
   SettingOutlined,
   StarOutlined,
   TagsOutlined,
+  TrophyOutlined,
   BorderOutlined,
   WalletOutlined,
 } from '@ant-design/icons';
@@ -126,6 +127,7 @@ export default function VenueLayout() {
         </span>
       ),
     },
+    { key: `${BASE}/tournaments`, icon: <TrophyOutlined />, label: t('layout:venue.menu.tournaments') },
     { key: `${BASE}/finance`, icon: <WalletOutlined />, label: t('layout:venue.menu.finance') },
     {
       type: 'group',

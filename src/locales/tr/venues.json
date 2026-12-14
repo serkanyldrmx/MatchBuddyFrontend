@@ -249,7 +249,7 @@
       "lookingForOpponent": "Rakip aranıyor",
       "inviteOpponent": "Rakip takım davet et",
       "opponentPlaceholder": "Rakip takımı seç",
-      "inviteOpponentHint": "Rakip takımın üyelerine de davet gider, deplasman tarafına yerleşirler.",
+      "inviteOpponentHint": "Rakip takımın üyelerine davet gider; kabul edenler deplasman tarafına yerleşir.",
       "lookingHint": "Maçın \"Rakip aranıyor\" olarak listelenir; bir takım rakip olarak katılabilir.",
       "minReliability": "Kimler katılabilir?",
       "minReliabilityNone": "Herkes",

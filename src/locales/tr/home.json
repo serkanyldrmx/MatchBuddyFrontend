@@ -74,7 +74,13 @@
     "empty": "Bu filtrede maç yok",
     "discoverPlayers": "Oyuncu keşfet",
     "errorTitle": "Maçlar yüklenemedi",
-    "errorText": "Bağlantında bir sorun olabilir. Biraz sonra tekrar dene."
+    "errorText": "Bağlantında bir sorun olabilir. Biraz sonra tekrar dene.",
+    "allCities": "Tüm iller",
+    "cityLabel": "İl",
+    "emptyCity": "{{city}} ilinde bu filtrede maç yok",
+    "showAllCities": "Tüm illeri göster",
+    "setCityHint": "İlini profiline ekle, ana sayfada önce kendi ilindeki maçları görelim.",
+    "setCity": "İlimi seç"
   },
   "leaders": {
     "title": "Haftanın yıldızları",

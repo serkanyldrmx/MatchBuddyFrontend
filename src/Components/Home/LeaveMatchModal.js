@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Input, Modal, Skeleton, Tag, message } from 'antd';
+import { Alert, App, Input, Modal, Skeleton, Tag } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { matchesApi } from '../../api/matches';
 import { EXCUSE_REASONS, reliabilityApi } from '../../api/reliability';
@@ -12,6 +12,7 @@ import '../../ui/reliability.css';
  * Ana sayfadaki "sıradaki maç" kartı ve maç detayı kullanır.
  */
 export default function LeaveMatchModal({ matchId, open, onClose, onLeft }) {
+  const { message } = App.useApp();
   const { t } = useTranslation();
   const [preview, setPreview] = useState(null);
   const [reason, setReason] = useState(null);

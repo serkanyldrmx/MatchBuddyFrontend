@@ -435,5 +435,28 @@
     "ok": "Güvenilir görünüyor",
     "asPlayer": "Oyuncu olarak son 10 maç: {{late}} son dakika çekilme, {{noShow}} gelmeme",
     "asOrganizer": "Kurucu olarak son 6 ay: {{count}} gerçekleşen rezervasyon, {{late}} son dakika iptal"
+  },
+  "tournaments": {
+    "title": "Turnuva talepleri",
+    "subtitle": "Sahanızda düzenlenmek istenen turnuvaları onaylayın ya da reddedin. Onaylanınca takım kayıtları açılır.",
+    "views": {
+      "pending": "Bekleyen",
+      "approved": "Onaylanan",
+      "rejected": "Reddedilen"
+    },
+    "empty": {
+      "pending": "Bekleyen turnuva talebi yok.",
+      "approved": "Onayladığınız bir turnuva yok.",
+      "rejected": "Reddettiğiniz bir turnuva yok."
+    },
+    "organizer": "Düzenleyen: {{name}}",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "approved": "Turnuva onaylandı.",
+    "rejected": "Turnuva talebi reddedildi.",
+    "respondError": "Talep yanıtlanamadı.",
+    "loadError": "Turnuva talepleri yüklenemedi.",
+    "rejectTitle": "'{{name}}' reddedilsin mi?",
+    "reasonPlaceholder": "Gerekçe (isteğe bağlı) — organizatöre iletilir"
   }
 }

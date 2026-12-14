@@ -175,5 +175,33 @@
     "minTeams_one": "Başlatmak için en az {{count}} takım gerekli",
     "minTeams_other": "Başlatmak için en az {{count}} takım gerekli",
     "start": "Turnuvayı başlat"
+  },
+  "approval": {
+    "pendingChip": "Saha onayı bekliyor",
+    "rejectedChip": "Saha reddetti",
+    "pendingTitle": "Halısaha sahibinin onayı bekleniyor",
+    "pendingText": "{{stadium}} sahibi onaylayınca takım kayıtları açılacak. Bu sırada turnuva yalnızca sana görünür.",
+    "rejectedTitle": "Halısaha sahibi turnuvayı reddetti",
+    "rejectedText": "Başka bir saha seçebilir ya da sahasız devam edebilirsin.",
+    "reason": "Gerekçe: {{reason}}",
+    "changeStadium": "Sahayı değiştir",
+    "changeStadiumTitle": "Turnuva sahası",
+    "changeStadiumHint": "Partner bir saha seçersen sahibine yeniden onay isteği gider. Boş bırakırsan turnuva sahasız devam eder.",
+    "changeStadiumError": "Saha güncellenemedi.",
+    "waitingForOthers": "Saha onayı bekleniyor; kayıtlar henüz açık değil."
+  },
+  "pending": {
+    "chip": "Onay bekliyor",
+    "sectionTitle_one": "{{count}} kayıt isteği bekliyor",
+    "sectionTitle_other": "{{count}} kayıt isteği bekliyor",
+    "approve": "Kabul et",
+    "reject": "Reddet",
+    "approveError": "İstek kabul edilemedi.",
+    "rejectError": "İstek reddedilemedi.",
+    "rejectConfirm": "{{name}} takımının kayıt isteği reddedilsin mi?",
+    "yourRequest": "İsteğin organizatöre iletildi",
+    "cardPending_one": "{{count}} istek bekliyor",
+    "cardPending_other": "{{count}} istek bekliyor",
+    "joinRequestSent": "Kayıt isteği gönderildi, organizatör onaylayınca takımın eklenecek."
   }
 }

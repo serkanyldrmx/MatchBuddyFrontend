@@ -47,6 +47,7 @@ export const NOTIFICATION_TYPES = {
   14: type('venueReview', { icon: <StarOutlined />, ...tone('gold') }),
   15: type('slotDeal', { icon: <FireOutlined />, ...tone('danger') }),
   16: type('matchUpdated', { icon: <EditOutlined />, ...tone('info') }),
+  17: type('tournamentStadiumRequest', { icon: <TrophyOutlined />, ...tone('primary') }),
   default: type('default', { icon: <NotificationOutlined />, color: 'var(--mb-text-2)', bg: 'rgba(var(--mb-slate-rgb), 0.14)' }),
 };
 
@@ -81,6 +82,8 @@ export function notificationLink(n) {
       return '/tournaments';
     case 13:
       return '/venue/reservations';
+    case 17:
+      return '/venue/tournaments';
     case 14:
       return '/venue/reviews';
     default:

@@ -24,7 +24,8 @@ import { INVITES_CHANGED, invitesApi } from '../../api/social';
 import { formatPrice, venuesApi } from '../../api/venues';
 import { intlLocale } from '../../i18n';
 import { CapacityRing, EmptyState, PlayerAvatar } from '../../ui';
-import { apiErrorMessage, fullName, isPast, mediaUrl } from '../../utils/format';
+import { apiErrorMessage, fullName, getCurrentUser, isPast, mediaUrl } from '../../utils/format';
+import { cityKey, matchCity } from './cityFilter';
 import MatchCard from '../Post/Post';
 import './Home.css';
 
@@ -108,6 +109,9 @@ function Home() {
   };
   const [search, setSearch] = useState('');
   const [stadiumFilter, setStadiumFilter] = useState();
+  // Varsayılan: oyuncunun kendi ili (profilde yoksa tüm iller). "Benim maçlarım" ilden bağımsızdır.
+  const myCity = getCurrentUser()?.city?.trim() || null;
+  const [cityFilter, setCityFilter] = useState(myCity || undefined);
   const [pendingInvites, setPendingInvites] = useState(0);
   const [leaveMatchId, setLeaveMatchId] = useState(null);
 
@@ -177,6 +181,7 @@ function Home() {
       if (filter === 'mine' && !m.myStatus) return false;
       if (filter === 'friends' && !(m.followingGoingCount > 0)) return false;
       if (filter === 'results' && !(past && m.homeScore != null)) return false;
+      if (cityFilter && filter !== 'mine' && cityKey(matchCity(m)) !== cityKey(cityFilter)) return false;
       if (stadiumFilter && venueName(m) !== stadiumFilter) return false;
       if (q && !`${m.matchName} ${venueName(m)} ${m.venue?.pitchName || ''} ${m.description}`.toLowerCase().includes(q)) return false;
       return true;
@@ -184,17 +189,38 @@ function Home() {
     list = list.slice().sort(sortDefault);
     if (aiOrder) list.sort((a, b) => (aiOrder[a.matchId]?.rank ?? 1e6) - (aiOrder[b.matchId]?.rank ?? 1e6));
     return list;
-  }, [matches, filter, search, stadiumFilter, aiOrder]);
+  }, [matches, filter, search, stadiumFilter, cityFilter, aiOrder]);
+
+  // Seçili ildeki maçlar (sayaçlar ve saha listesi bunlardan)
+  const cityMatches = useMemo(
+    () => (cityFilter ? matches.filter((m) => cityKey(matchCity(m)) === cityKey(cityFilter)) : matches),
+    [matches, cityFilter]
+  );
 
   const stadiumOptions = useMemo(
     () =>
-      [...new Set(matches.map(venueName).filter(Boolean))]
+      [...new Set(cityMatches.map(venueName).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, intlLocale()))
         .map((n) => ({ value: n, label: n })),
-    [matches]
+    [cityMatches]
   );
 
-  const upcoming = matches.filter((m) => !isPast(m.matchDate) && m.isActive !== 3);
+  // İl seçenekleri: akıştaki maçların illeri + oyuncunun ili (aynı il farklı yazımla iki kez çıkmaz)
+  const cityOptions = useMemo(() => {
+    const byKey = new Map();
+    [myCity, ...matches.map(matchCity)].forEach((c) => {
+      const k = cityKey(c);
+      if (k && !byKey.has(k)) byKey.set(k, c.trim());
+    });
+    return [...byKey.values()].sort((a, b) => a.localeCompare(b, intlLocale())).map((c) => ({ value: c, label: c }));
+  }, [matches, myCity]);
+
+  const changeCity = (c) => {
+    setCityFilter(c);
+    setStadiumFilter(undefined); // başka ilin sahası seçili kalmasın
+  };
+
+  const upcoming = cityMatches.filter((m) => !isPast(m.matchDate) && m.isActive !== 3);
   const openSpots = upcoming.reduce((s, m) => s + Math.max(m.capacity - m.goingCount, 0), 0);
   const thisWeek = upcoming.filter((m) => dayjs(m.matchDate).isBefore(dayjs().add(7, 'day'))).length;
   const filterOptions = FILTERS.map((value) => ({ value, label: value === 'all' ? t('common:all') : t(`home:filters.${value}`) }));
@@ -346,6 +372,17 @@ function Home() {
               />
               <Select
                 allowClear
+                showSearch
+                suffixIcon={<EnvironmentOutlined />}
+                placeholder={t('home:feed.allCities')}
+                value={cityFilter}
+                onChange={changeCity}
+                style={{ width: 150 }}
+                options={cityOptions}
+                aria-label={t('home:feed.cityLabel')}
+              />
+              <Select
+                allowClear
                 placeholder={t('home:feed.venuePlaceholder')}
                 value={stadiumFilter}
                 onChange={setStadiumFilter}
@@ -354,6 +391,15 @@ function Home() {
               />
             </Space>
           </div>
+
+          {!myCity && !loading && (
+            <div className="mb-ai-banner">
+              <EnvironmentOutlined /> {t('home:feed.setCityHint')}
+              <Button type="link" size="small" onClick={() => navigate('/userUpdate')}>
+                {t('home:feed.setCity')}
+              </Button>
+            </div>
+          )}
 
           {aiOrder && (
             <div className="mb-ai-banner">
@@ -396,9 +442,18 @@ function Home() {
                 <Card>
                   <EmptyState
                     description={
-                      filter === 'friends' ? t('home:feed.emptyFriends') : t('home:feed.empty')
+                      filter === 'friends'
+                        ? t('home:feed.emptyFriends')
+                        : cityFilter && filter !== 'mine'
+                          ? t('home:feed.emptyCity', { city: cityFilter })
+                          : t('home:feed.empty')
                     }
                   >
+                    {cityFilter && filter !== 'mine' && (
+                      <Button onClick={() => changeCity(undefined)} style={{ marginRight: 8 }}>
+                        {t('home:feed.showAllCities')}
+                      </Button>
+                    )}
                     {filter === 'friends' && (
                       <Button onClick={() => navigate('/friends?tab=discover')} style={{ marginRight: 8 }}>
                         {t('home:feed.discoverPlayers')}

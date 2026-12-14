@@ -616,6 +616,8 @@ function MatchDetails() {
   const homeRoster = sideRoster(d, SIDE.HOME);
   const awayRoster = sideRoster(d, SIDE.AWAY);
   const closed = d.isPast || d.isActive === 3;
+  // Anlaşmalı tesiste oynanmış maç tesisin kayıtlarında kalır (sunucu da reddeder); başka sahadaki geçmiş maç silinebilir
+  const venueLocked = d.isPast && d.isActive !== 3 && !!d.venue && !d.venue.isExternal && !!d.ownerPlayerId;
   const canManageGuests = !!d.canManage && !closed;
   // Sadece davetle açık maç: davetli / takım üyesi değilsen "Katıl" yerine bilgi (davet linkiyle katılınır)
   const lockedOut = !closed && !d.myStatus && d.hasAccess === false;
@@ -1061,7 +1063,7 @@ function MatchDetails() {
                                 {t('match:edit.button')}
                               </Button>
                             )}
-                            {!d.isPast && (
+                            {!venueLocked && (
                               <Button danger onClick={remove}>
                                 {t('match:details.actions.deleteMatch')}
                               </Button>

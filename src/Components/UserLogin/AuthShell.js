@@ -68,9 +68,10 @@ export default function AuthShell({ wide = false, title, subtitle, children }) {
 
         <main className="mb-auth__card">
           {/* Marka tanıtım sitesine döner */}
-          <Link to="/" className="mb-auth__home" aria-label="MatcBuddy">
+          {/* AuthBrand zaten "/" bağlantısı; ikinci <Link> iç içe <a> üretiyordu (geçersiz HTML) */}
+          <div className="mb-auth__home">
             <AuthBrand />
-          </Link>
+          </div>
           <h1 className="mb-auth__title">{title}</h1>
           {subtitle && <p className="mb-auth__subtitle">{subtitle}</p>}
           {children}

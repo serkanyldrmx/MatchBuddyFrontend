@@ -39,7 +39,10 @@
     "address": "Adres",
     "age": "Yaş",
     "height": "Boy (cm)",
-    "weight": "Kilo (kg)"
+    "weight": "Kilo (kg)",
+    "city": "İl",
+    "cityHint": "Ana sayfada önce bu ildeki maçları görürsün.",
+    "cityPlaceholder": "İlini seç"
   },
   "edit": {
     "title": "Profili düzenle",

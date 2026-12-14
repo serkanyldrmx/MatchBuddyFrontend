@@ -1199,3 +1199,20 @@
     padding: 7px 10px;
   }
 }
+
+/* Onay bekleyen takım kartı + işlem düğmeleri */
+.mb-tm-card.is-pending {
+  border-style: dashed;
+  opacity: 0.92;
+}
+.mb-tm-card__actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+/* Koyu hero'da pasif birincil düğme (ör. 'Turnuvayı başlat' yetersiz takımda) görünür kalsın */
+.mb-tr-hero .ant-btn-primary:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.6);
+}

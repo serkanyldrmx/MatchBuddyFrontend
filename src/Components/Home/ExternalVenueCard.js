@@ -3,6 +3,7 @@ import { App, Button, Card, Col, DatePicker, Form, Input, InputNumber, Modal, Ro
 import { CalendarOutlined, CompassOutlined, EditOutlined, EnvironmentOutlined, InfoCircleOutlined, PhoneOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { matchesApi } from '../../api/matches';
 import { formatPrice } from '../../api/venues';
 import { usePublicParams } from '../../api/parameters';
@@ -19,8 +20,11 @@ export default function ExternalVenueCard({ d, canEdit, reload }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
+  const navigate = useNavigate();
   const publicParams = usePublicParams();
   const v = d.venue;
+  // Harici saha sonradan gerçek bir tesise bağlandı: saha bilgisi tesisten gelir, oyuncu yalnızca saat/süre/ücret düzenler
+  const linked = !!v.isLinked;
   const start = dayjs(d.matchDate);
   const duration = d.durationMinutes || 60;
   const maps = mapsUrl(v);
@@ -50,9 +54,13 @@ export default function ExternalVenueCard({ d, canEdit, reload }) {
         matchDate: when.format('YYYY-MM-DDTHH:mm:ss'),
         durationMinutes: values.durationMinutes,
         totalPrice: values.totalPrice ?? 0,
-        venueName: values.venueName?.trim() || null,
-        phone: values.phone?.trim() ?? '',
-        address: values.address?.trim() ?? '',
+        ...(linked
+          ? {}
+          : {
+              venueName: values.venueName?.trim() || null,
+              phone: values.phone?.trim() ?? '',
+              address: values.address?.trim() ?? '',
+            }),
       });
       message.success(res?.message || t('match:external.saved'));
       setEditing(false);
@@ -82,7 +90,7 @@ export default function ExternalVenueCard({ d, canEdit, reload }) {
         </span>
         <span className="mb-booking__head-text">
           <strong>{v.name}</strong>
-          <Tooltip title={t('match:external.badgeHint')}>
+          <Tooltip title={t(linked ? 'match:external.linkedHint' : 'match:external.badgeHint')}>
             <span className="mb-ext__badge">
               <InfoCircleOutlined /> {t('match:external.badge')}
             </span>
@@ -127,6 +135,9 @@ export default function ExternalVenueCard({ d, canEdit, reload }) {
             {t('match:external.directions')}
           </Button>
         )}
+        {linked && (
+          <Button onClick={() => navigate(`/venues/${v.stadiumId}`)}>{t('match:external.venuePage')}</Button>
+        )}
       </div>
 
       <Modal
@@ -143,9 +154,11 @@ export default function ExternalVenueCard({ d, canEdit, reload }) {
           <InfoCircleOutlined /> {t('match:external.editHint')}
         </p>
         <Form form={form} layout="vertical" requiredMark={false}>
-          <Form.Item name="venueName" label={t('match:external.venueName')} rules={[{ required: true, min: 2, max: 100, whitespace: true }]}>
-            <Input maxLength={100} />
-          </Form.Item>
+          {!linked && (
+            <Form.Item name="venueName" label={t('match:external.venueName')} rules={[{ required: true, min: 2, max: 100, whitespace: true }]}>
+              <Input maxLength={100} />
+            </Form.Item>
+          )}
           <Row gutter={12}>
             <Col span={12}>
               <Form.Item name="date" label={t('match:external.date')} rules={[{ required: true }]}>
@@ -168,12 +181,18 @@ export default function ExternalVenueCard({ d, canEdit, reload }) {
               </Form.Item>
             </Col>
           </Row>
-          <Form.Item name="phone" label={t('match:external.phone')}>
-            <Input maxLength={30} inputMode="tel" />
-          </Form.Item>
-          <Form.Item name="address" label={t('match:external.address')}>
-            <Input.TextArea rows={2} maxLength={300} />
-          </Form.Item>
+          {linked ? (
+            <p className="mb-hint">{t('match:external.linkedEditHint')}</p>
+          ) : (
+            <>
+              <Form.Item name="phone" label={t('match:external.phone')}>
+                <Input maxLength={30} inputMode="tel" />
+              </Form.Item>
+              <Form.Item name="address" label={t('match:external.address')}>
+                <Input.TextArea rows={2} maxLength={300} />
+              </Form.Item>
+            </>
+          )}
         </Form>
       </Modal>
     </Card>

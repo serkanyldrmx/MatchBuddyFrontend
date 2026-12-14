@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Button, Card, Checkbox, Empty, List, Modal, Skeleton, Tag, message } from 'antd';
+import { App, Button, Card, Checkbox, Empty, List, Modal, Skeleton, Tag } from 'antd';
 import { CheckOutlined, NotificationOutlined, UserDeleteOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { reliabilityApi } from '../../api/reliability';
@@ -15,6 +15,7 @@ import { apiErrorMessage, fromNow, fullName } from '../../utils/format';
  */
 
 export function SubstituteCard({ detail, openSpots }) {
+  const { message } = App.useApp();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [data, setData] = useState(null);
@@ -111,6 +112,7 @@ export function SubstituteCard({ detail, openSpots }) {
   );
 }
 export function WithdrawalsCard({ detail, reload }) {
+  const { message } = App.useApp();
   const { t } = useTranslation();
   const [busyId, setBusyId] = useState(null);
   const rows = detail.withdrawals || [];
@@ -164,6 +166,7 @@ export function WithdrawalsCard({ detail, reload }) {
 }
 
 export function NoShowCard({ detail, me, reload }) {
+  const { message } = App.useApp();
   const { t } = useTranslation();
   const going = useMemo(
     () => (detail.participants || []).filter((p) => p.status === PARTICIPANT_STATUS.GOING && p.player.playerId !== me?.playerId),

@@ -1,4 +1,4 @@
-import { Button, Form, Input, Row, Col, message, Checkbox, Upload } from "antd";
+import { Button, Form, Input, Row, Col, message, Checkbox, Select, Upload } from "antd";
 import { LockOutlined, UserOutlined, MailOutlined, HomeOutlined, NumberOutlined, UploadOutlined, ColumnHeightOutlined, DashboardOutlined } from "@ant-design/icons";
 import { useNavigate, Link } from "react-router-dom";
 import React, { useRef, useState } from "react";
@@ -12,6 +12,7 @@ import { formErrorMessage } from '../../utils/format';
 import ImageCrop from "../../ui/ImageCrop";
 import { ACCEPTED_IMAGE_ACCEPT, imageError, prepareImage } from "../../utils/image";
 import { phoneDigits, phoneRule, toStoredPhone } from '../../utils/phone';
+import { provinceOptions } from '../../utils/provinces';
 
 const optionalInt = (v) => {
   const n = Math.round(parseFloat(String(v ?? '').replace(',', '.')));
@@ -62,6 +63,7 @@ const RegisterForm = () => {
       phoneNumber: toStoredPhone(values.phone), // isteğe bağlı
       password: values.password,
       address: values.address,
+      city: values.city || null,
       // İsteğe bağlı alanlar: boşsa 0 (= belirtilmemiş; profil sayfaları 0'ı göstermez). Sunucu tam sayı bekler.
       size: optionalInt(values.size),
       weight: optionalInt(values.weight),
@@ -245,6 +247,11 @@ const RegisterForm = () => {
               extra={t('auth:register.optional')}
             >
               <Input prefix={<HomeOutlined />} placeholder={t('auth:register.addressPlaceholder')} autoComplete="address-level2" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item name="city" label={t('auth:register.city')} extra={t('auth:register.cityHint')}>
+              <Select allowClear showSearch optionFilterProp="label" options={provinceOptions()} placeholder={t('auth:register.cityPlaceholder')} />
             </Form.Item>
           </Col>
         </Row>

@@ -44,7 +44,7 @@ const CreateTeam = () => {
         message.error(res.data.message || t('team:create.error'));
         return;
       }
-      message.success(t('team:create.success'));
+      message.success(res.data?.invited > 0 ? t('team:create.successInvited', { count: res.data.invited }) : t('team:create.success'));
       navigate('/team');
     } catch (e) {
       message.error(apiErrorMessage(e, t('team:create.error')));

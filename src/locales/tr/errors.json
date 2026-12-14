@@ -311,5 +311,14 @@
   "EMAIL_INVALID_SCHEDULE": "Gönderim zamanı geçmişte ya da 6 aydan ileride olamaz.",
   "EMAIL_OWNER_TOO_FREQUENT": "Müşterilerinize en fazla 7 günde bir e-posta gönderebilirsiniz.",
   "EMAIL_NO_ADDRESS": "Hesabında e-posta adresi yok. Profili düzenle'den ekleyebilirsin.",
-  "EMAIL_NOT_IN_MATCH": "Hatırlatma için maçta olman gerekiyor."
+  "EMAIL_NOT_IN_MATCH": "Hatırlatma için maçta olman gerekiyor.",
+  "TOURNAMENT_STADIUM_APPROVAL_PENDING": "Halısaha sahibi turnuvayı henüz onaylamadı.",
+  "TOURNAMENT_STADIUM_REJECTED": "Halısaha sahibi bu turnuvayı reddetti. Başka bir saha seçin ya da sahasız devam edin.",
+  "TOURNAMENT_NOT_YOUR_STADIUM": "Bu turnuva sizin sahanızda değil.",
+  "TOURNAMENT_STADIUM_NOT_PENDING": "Bu turnuva talebi zaten yanıtlanmış.",
+  "TOURNAMENT_REJECT_REASON_TOO_LONG": "Gerekçe en fazla {{0}} karakter olabilir.",
+  "TOURNAMENT_TEAM_RESPOND_FORBIDDEN": "Takım kayıt isteklerini yalnızca turnuvayı düzenleyen yanıtlayabilir.",
+  "TOURNAMENT_TEAM_NOT_PENDING": "Bu takımın bekleyen bir kayıt isteği yok.",
+  "TOURNAMENT_CHANGE_STADIUM_FORBIDDEN": "Sahayı yalnızca turnuvayı düzenleyen, kayıt açıkken değiştirebilir.",
+  "MATCH_PLAYED_VENUE_LOCKED": "Anlaşmalı bir tesiste oynanmış geçmiş maç silinemez; tesisin kayıtlarında kalması gerekir."
 }

@@ -282,7 +282,7 @@ export default function MyCalendar() {
       to = month.endOf('month').add(14, 'day');
     }
     try {
-      const data = await calendarApi.my(from.toISOString(), to.toISOString());
+      const data = await calendarApi.my(from.format('YYYY-MM-DDTHH:mm:ss'), to.format('YYYY-MM-DDTHH:mm:ss'));
       setItems(data || []);
     } catch (e) {
       message.error(apiErrorMessage(e, t('calendar:loadFailed')));
