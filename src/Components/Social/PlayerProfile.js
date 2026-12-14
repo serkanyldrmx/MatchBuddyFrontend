@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Alert, App, Button, Card, Col, Dropdown, Empty, Input, Modal, Radio, Result, Row, Skeleton, Spin, Tag, Tooltip } from 'antd';
+import { Alert, App, Button, Card, Col, Dropdown, Empty, Grid, Input, Modal, Radio, Result, Row, Skeleton, Spin, Tag, Tooltip } from 'antd';
 import {
   CrownFilled,
   FlagOutlined,
@@ -15,8 +15,9 @@ import dayjs from 'dayjs';
 import { Trans, useTranslation } from 'react-i18next';
 import { emit, REPORT_REASONS, socialApi, SOCIAL_CHANGED } from '../../api/social';
 import { useMessages } from '../../messaging/MessagesContext';
-import { EmptyState, PlayerAvatar, ReliabilityBadge, Stat, VerifiedBadge } from '../../ui';
+import { EmptyState, PlayerAvatar } from '../../ui';
 import { loadClubs } from '../../api/football';
+import { ClubCenter, clubBadgeOf, FutCard, ProfileName } from '../User/ProfileParts';
 import { reliabilityApi } from '../../api/reliability';
 import { apiErrorMessage, fullName, getCurrentUser, isErrorCode } from '../../utils/format';
 import FollowButton, { PlayerLink } from './FollowButton';
@@ -96,6 +97,7 @@ export default function PlayerProfile() {
   const [reporting, setReporting] = useState(false);
   const [reliability, setReliability] = useState(null);
   const [clubs, setClubs] = useState([]);
+  const isPhone = Grid.useBreakpoint().md === false;
   useEffect(() => {
     loadClubs().then(setClubs);
   }, []);
@@ -166,6 +168,7 @@ export default function PlayerProfile() {
   const name = fullName(player);
   const stats = profile.stats;
   const followTarget = { ...player, iFollow: profile.iFollow, followsMe: profile.followsMe };
+  const clubBadge = clubBadgeOf(clubs, profile.favoriteClubId);
 
   const block = () =>
     modal.confirm({
@@ -247,28 +250,14 @@ export default function PlayerProfile() {
 
   return (
     <>
-      {/* ---------- Oyuncu kartı ---------- */}
-      <section className="mb-profile-hero mb-pitch-bg">
+      {/* ---------- Saha kartı: kimlik + tuttuğu takım + oyuncu kartı (Profilim ile aynı) ---------- */}
+      <section className="mb-profile-hero mb-profile-hero--big mb-pitch-bg">
         <div className="mb-profile-hero__id">
-          <PlayerAvatar player={player} size={112} />
-          <div>
+          <PlayerAvatar player={player} size={isPhone ? 76 : 120} />
+          <div className="mb-profile-hero__info">
             <span className="mb-profile-hero__eyebrow">{t('social:profile.eyebrow')}</span>
-            <h1 className="mb-pp-name">
-              {name}
-              {reliability?.verified && <VerifiedBadge size={26} />}
-            </h1>
+            <ProfileName name={name} reliability={reliability} isPhone={isPhone} />
             <span className="mb-profile-hero__user">@{player.userName}</span>
-            {profile.favoriteClubId && (
-              <div className="mb-profile-club">
-                {clubs.find((c) => c.id === profile.favoriteClubId)?.badge && (
-                  <img src={`${clubs.find((c) => c.id === profile.favoriteClubId).badge}/tiny`} alt="" />
-                )}
-                <span>
-                  <small>{t('profile:club.label')}</small>
-                  <strong>{profile.favoriteClubName}</strong>
-                </span>
-              </div>
-            )}
             <div className="mb-pp-chips">
               {profile.isMutual && <span className="mb-chip is-live">{t('social:follow.friends')}</span>}
               {!profile.isMutual && profile.followsMe && <span className="mb-chip is-pending">{t('social:friends.followsYou')}</span>}
@@ -292,7 +281,6 @@ export default function PlayerProfile() {
             </div>
             {reliability && (
               <div className="mb-pp-reliability">
-                <ReliabilityBadge reliability={reliability} />
                 <span>
                   {t('social:profile.reliabilitySummary', {
                     attended: reliability.attended,
@@ -309,9 +297,18 @@ export default function PlayerProfile() {
             </div>
           </div>
         </div>
-        <div className="mb-profile-hero__rating">
-          <span>{t('social:profile.overallRating')}</span>
-          <strong>{player.userScore ?? 0}</strong>
+
+        <ClubCenter name={profile.favoriteClubName} badge={clubBadge} />
+
+        <FutCard
+          player={player}
+          stats={stats}
+          reliability={reliability}
+          clubName={profile.favoriteClubName}
+          clubBadge={clubBadge}
+          isPhone={isPhone}
+          statsLocked={!profile.statsVisible}
+        >
           <div className="mb-pp-actions">
             {!profile.isBlockedByMe && <FollowButton player={followTarget} onChange={() => load(true)} />}
             {!profile.isBlockedByMe &&
@@ -326,7 +323,7 @@ export default function PlayerProfile() {
               <Button icon={<MoreOutlined />} aria-label={t('common:other')} className="mb-ghost-btn" />
             </Dropdown>
           </div>
-        </div>
+        </FutCard>
       </section>
 
       {profile.isBlockedByMe && (
@@ -351,19 +348,6 @@ export default function PlayerProfile() {
         </Card>
       ) : (
         <>
-          <div className="mb-stat-strip">
-            <Card><Stat value={stats?.matchesPlayed ?? 0} label={t('social:profile.stats.matches')} /></Card>
-            <Card><Stat value={stats?.goals ?? 0} label={t('social:profile.stats.goals')} accent="var(--mb-primary)" /></Card>
-            <Card><Stat value={stats?.assists ?? 0} label={t('social:profile.stats.assists')} /></Card>
-            <Card><Stat value={stats?.mvpCount ?? 0} label={t('social:profile.stats.mvp')} accent="var(--mb-gold)" /></Card>
-            <Card>
-              <Stat
-                value={stats?.avgRating != null ? stats.avgRating.toFixed(1) : '-'}
-                label={t('social:profile.stats.avgRating', { count: stats?.ratingCount ?? 0 })}
-              />
-            </Card>
-          </div>
-
           <Row gutter={[20, 20]}>
             <Col xs={24} lg={15}>
               <Card title={t('social:profile.recentMatches')}>

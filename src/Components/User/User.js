@@ -6,13 +6,14 @@ import dayjs from 'dayjs';
 import { Trans, useTranslation } from 'react-i18next';
 import { api } from '../../api/config';
 import { playersApi } from '../../api/matches';
-import { PageLoader, PlayerAvatar, ReliabilityBadge, VerifiedBadge } from '../../ui';
+import { PageLoader, PlayerAvatar, VerifiedBadge } from '../../ui';
 import { socialApi } from '../../api/social';
 import { reliabilityApi } from '../../api/reliability';
 import { footballApi, loadClubs } from '../../api/football';
 import { trFilter } from '../../utils/districts';
 import { FollowListModal } from '../Social/PlayerProfile';
 import EmailVerify from './EmailVerify';
+import { ClubCenter, FutCard, ProfileName } from './ProfileParts';
 import { apiErrorMessage, fullName, getCurrentUser } from '../../utils/format';
 import './User.css';
 import { formatPhone } from '../../utils/phone';
@@ -73,9 +74,6 @@ function User() {
   }, []);
 
   const clubBadge = club && clubs.find((c) => c.id === club.id)?.badge;
-  const nameWords = fullName(player || {}).trim().split(/\s+/);
-  const nameLast = nameWords.pop() || '';
-  const nameHead = nameWords.join(' ');
 
   const saveClub = async (id) => {
     setClubSaving(true);
@@ -121,22 +119,7 @@ function User() {
           <PlayerAvatar player={player} size={isPhone ? 76 : 120} />
           <div className="mb-profile-hero__info">
             <span className="mb-profile-hero__eyebrow">{t('profile:hero.eyebrow')}</span>
-            <h1>
-              {/* Rozet son kelimeyle birlikte kaydırılır: tek başına alt satıra düşmez */}
-              {nameHead && <>{nameHead} </>}
-              <span className="mb-name-last">
-                {nameLast}
-                {reliability?.verified ? (
-                  <VerifiedBadge size={isPhone ? 26 : 34} />
-                ) : (
-                  reliability && (
-                    <span className="mb-name-rel">
-                      <ReliabilityBadge reliability={reliability} />
-                    </span>
-                  )
-                )}
-              </span>
-            </h1>
+            <ProfileName name={fullName(player)} reliability={reliability} isPhone={isPhone} />
             <span className="mb-profile-hero__user">@{player.userName}</span>
 
             <div className="mb-pp-counts">
@@ -157,45 +140,22 @@ function User() {
         </div>
 
         {/* Orta yuvarlak: tuttuğu takımın logosu + düzenleme */}
-        <div className="mb-profile-center">
-          <div className={`mb-profile-center__crest ${clubBadge ? '' : 'is-empty'}`}>
-            {clubBadge ? <img src={`${clubBadge}/small`} alt={club?.name} /> : <span>⚽</span>}
-          </div>
-          <small>{t('profile:club.label')}</small>
-          <strong className={club ? '' : 'is-empty'}>{club ? club.name : t('profile:club.none')}</strong>
-          <Button size="small" icon={<SwapOutlined />} onClick={() => setClubOpen(true)} className="mb-ghost-btn">
-            {club ? t('profile:club.change') : t('profile:club.pick')}
-          </Button>
-        </div>
+        <ClubCenter
+          name={club?.name}
+          badge={clubBadge}
+          action={
+            <Button size="small" icon={<SwapOutlined />} onClick={() => setClubOpen(true)} className="mb-ghost-btn">
+              {club ? t('profile:club.change') : t('profile:club.pick')}
+            </Button>
+          }
+        />
 
         {/* FIFA tarzı oyuncu kartı */}
-        <div className="mb-fut">
-          <div className="mb-fut__top">
-            <div className="mb-fut__ovr">
-              <strong>{player.userScore ?? 0}</strong>
-              <span>{t('profile:card.ovr')}</span>
-            </div>
-            <div className="mb-fut__badges">
-              {clubBadge && <img src={`${clubBadge}/tiny`} alt={club?.name} title={club?.name} />}
-              {reliability?.verified && <VerifiedBadge size={24} />}
-            </div>
-          </div>
-          <div className="mb-fut__photo">
-            <PlayerAvatar player={player} size={isPhone ? 84 : 96} />
-          </div>
-          <div className="mb-fut__name">{player.playerName || player.userName}</div>
-          <div className="mb-fut__stats">
-            <span><strong>{stats?.matchesPlayed ?? 0}</strong>{t('profile:card.mat')}</span>
-            <span><strong>{stats?.goals ?? 0}</strong>{t('profile:card.gol')}</span>
-            <span><strong>{stats?.assists ?? 0}</strong>{t('profile:card.ast')}</span>
-            <span><strong>{stats?.mvpCount ?? 0}</strong>{t('profile:card.mvp')}</span>
-            <span><strong>{reliability && reliability.level !== 'new' ? reliability.score : '-'}</strong>{t('profile:card.guv')}</span>
-            <span><strong>{stats?.avgRating != null ? stats.avgRating.toFixed(1) : '-'}</strong>{t('profile:card.ort')}</span>
-          </div>
+        <FutCard player={player} stats={stats} reliability={reliability} clubName={club?.name} clubBadge={clubBadge} isPhone={isPhone}>
           <Button block icon={<EditOutlined />} onClick={() => navigate('/userUpdate')} className="mb-ghost-btn">
             {t('profile:edit.title')}
           </Button>
-        </div>
+        </FutCard>
       </section>
 
 
