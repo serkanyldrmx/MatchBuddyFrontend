@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, App, Button, Col, DatePicker, Input, InputNumber, Row, Segmented, TimePicker, Tooltip } from 'antd';
+import { Alert, App, Button, Col, DatePicker, Input, InputNumber, Row, Segmented, Select, TimePicker, Tooltip } from 'antd';
 import {
   AimOutlined,
   CalendarOutlined,
@@ -13,6 +13,8 @@ import {
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { formatPrice } from '../../api/venues';
+import { provinceOptions } from '../../utils/provinces';
+import { districtOptions, matchProvince, trFilter } from '../../utils/districts';
 
 /** Harici sahanın boş hali (CreateMatch durumunda tutulur) */
 export const EMPTY_EXTERNAL = {
@@ -137,13 +139,35 @@ export default function ExternalVenueForm({ value, onChange, savedVenues, durati
         <Col xs={12} md={8}>
           <div className="mb-cm-field">
             <label>{t('venues:external.city')}</label>
-            <Input size="large" maxLength={60} value={value.city} onChange={(e) => set({ city: e.target.value })} />
+            <Select
+              size="large"
+              showSearch
+              allowClear
+              filterOption={trFilter}
+              style={{ width: '100%' }}
+              placeholder={t('venues:external.cityPlaceholder')}
+              options={provinceOptions()}
+              value={matchProvince(value.city) || value.city || undefined}
+              // İl değişince ilçe sıfırlanır (başka ilin ilçesi kalmasın)
+              onChange={(v) => set({ city: v || '', district: '' })}
+            />
           </div>
         </Col>
         <Col xs={12} md={8}>
           <div className="mb-cm-field">
             <label>{t('venues:external.district')}</label>
-            <Input size="large" maxLength={60} value={value.district} onChange={(e) => set({ district: e.target.value })} />
+            <Select
+              size="large"
+              showSearch
+              allowClear
+              filterOption={trFilter}
+              style={{ width: '100%' }}
+              disabled={!matchProvince(value.city)}
+              placeholder={t(matchProvince(value.city) ? 'venues:external.districtPlaceholder' : 'venues:external.districtPickCity')}
+              options={districtOptions(value.city)}
+              value={value.district || undefined}
+              onChange={(v) => set({ district: v || '' })}
+            />
           </div>
         </Col>
         <Col xs={24} md={8}>

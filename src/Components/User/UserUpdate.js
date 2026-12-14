@@ -13,6 +13,7 @@ import { usePublicParams } from '../../api/parameters';
 import './User.css';
 import { phoneDigits, phoneRule, toStoredPhone } from '../../utils/phone';
 import { provinceOptions } from '../../utils/provinces';
+import { trFilter } from '../../utils/districts';
 
 const { Text } = Typography;
 
@@ -181,7 +182,7 @@ function UserUpdate() {
                 </Col>
                 <Col xs={24} sm={12}>
                   <Form.Item name="city" label={t('profile:fields.city')} extra={t('profile:fields.cityHint')}>
-                    <Select allowClear showSearch optionFilterProp="label" options={provinceOptions()} placeholder={t('profile:fields.cityPlaceholder')} />
+                    <Select allowClear showSearch filterOption={trFilter} options={provinceOptions()} placeholder={t('profile:fields.cityPlaceholder')} />
                   </Form.Item>
                 </Col>
               </Row>

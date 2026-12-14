@@ -28,6 +28,7 @@ import { useMessages } from '../messaging/MessagesContext';
 import { PlayerAvatar } from '../ui';
 import { fullName, getCurrentUser } from '../utils/format';
 import NotificationBell from './NotificationBell';
+import WelcomeTour from './WelcomeTour';
 import InstallPrompt from './InstallPrompt';
 import InvitesButton from './InvitesButton';
 import { themeMenuItem } from '../theme/ThemeSwitch';
@@ -362,6 +363,7 @@ export default function AppLayout() {
       </Layout>
       {isPhone && <BottomTabBar hidden={messagesOpen || mobileNavOpen} />}
       <InstallPrompt />
+      <WelcomeTour />
     </Layout>
   );
 }

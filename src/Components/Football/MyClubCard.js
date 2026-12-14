@@ -15,6 +15,7 @@ import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { footballApi } from "../../api/football";
 import { apiErrorMessage } from "../../utils/format";
+import { trFilter } from "../../utils/districts";
 import "./MyClubCard.css";
 
 // Kulüp renkleri (logo yerine): kaynakta renk yoksa nötr
@@ -247,7 +248,7 @@ export default function MyClubCard() {
         loading={clubs === null}
         disabled={saving}
         value={data.club?.id}
-        optionFilterProp="label"
+        filterOption={trFilter}
         options={(clubs || []).map((c) => ({
           value: c.id,
           label: c.name,

@@ -14,6 +14,7 @@ import ImageCrop from "../../ui/ImageCrop";
 import { ACCEPTED_IMAGE_ACCEPT, imageError, prepareImage } from "../../utils/image";
 import { phoneDigits, phoneRule, toStoredPhone } from '../../utils/phone';
 import { provinceOptions } from '../../utils/provinces';
+import { trFilter } from '../../utils/districts';
 
 const optionalInt = (v) => {
   const n = Math.round(parseFloat(String(v ?? '').replace(',', '.')));
@@ -71,7 +72,7 @@ const RegisterForm = () => {
       email: values.email,
       phoneNumber: toStoredPhone(values.phone), // isteğe bağlı
       password: values.password,
-      address: values.address,
+      address: values.address || '',
       city: values.city || null,
       favoriteClubId: values.favoriteClubId || null,
       // İsteğe bağlı alanlar: boşsa 0 (= belirtilmemiş; profil sayfaları 0'ı göstermez). Sunucu tam sayı bekler.
@@ -100,7 +101,7 @@ const RegisterForm = () => {
         headers: { "Content-Type": "multipart/form-data" },
       });
       if (data?.token && data?.player) {
-        finish(data, { successMessage: t('auth:register.success') });
+        finish(data, { successMessage: t('auth:register.success'), firstLogin: true });
         return;
       }
       // Eski sunucu / oturum açılamadı: giriş sayfasına
@@ -261,7 +262,7 @@ const RegisterForm = () => {
           </Col>
           <Col xs={24} md={12}>
             <Form.Item name="city" label={t('auth:register.city')} extra={t('auth:register.cityHint')}>
-              <Select allowClear showSearch optionFilterProp="label" options={provinceOptions()} placeholder={t('auth:register.cityPlaceholder')} />
+              <Select allowClear showSearch filterOption={trFilter} options={provinceOptions()} placeholder={t('auth:register.cityPlaceholder')} />
             </Form.Item>
           </Col>
           {clubs?.length !== 0 && (
@@ -276,7 +277,7 @@ const RegisterForm = () => {
                   allowClear
                   showSearch
                   loading={clubs === null}
-                  optionFilterProp="label"
+                  filterOption={trFilter}
                   placeholder={t('auth:register.favoriteClubPlaceholder')}
                   options={(clubs || []).map((c) => ({ value: c.id, label: c.name, badge: c.badge }))}
                   optionRender={(o) => (

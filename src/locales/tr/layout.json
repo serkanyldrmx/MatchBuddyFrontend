@@ -111,5 +111,38 @@
     "later": "Daha sonra",
     "never": "Bir daha gösterme",
     "done": "Tamam"
+  },
+  "tour": {
+    "welcome": {
+      "title": "MatcBuddy'ye hoş geldin! ⚽",
+      "text": "Halı saha maçı bulmak, kadro kurmak ve takımını toplamak artık tek yerde. Sana kısaca etrafı gösterelim."
+    },
+    "create": {
+      "title": "Maç oluştur",
+      "text": "Saha, tarih ve saati seç; eksik oyuncu sayısını yaz. Maçın yayınlanır, oyuncular katılım isteği gönderir."
+    },
+    "find": {
+      "title": "Eksik kadrolara katıl",
+      "text": "Oyuncu arayan maçları gör, sana uyana tek dokunuşla katıl. Önce ilindeki maçlar listelenir."
+    },
+    "club": {
+      "title": "Tuttuğun takım",
+      "text": "Süper Lig'de tuttuğun takımı seç; son maçlarını, fikstürünü ve puan durumunu burada takip et."
+    },
+    "notifications": {
+      "title": "Bildirimler ve davetler",
+      "text": "Maç davetleri, katılım onayları ve mesajlar burada görünür. Kaçırmamak için bildirimleri açık tut."
+    },
+    "profile": {
+      "title": "Profilin",
+      "text": "Fotoğrafını, mevkini ve ilini ekle; takımlar seni daha kolay bulsun."
+    },
+    "done": {
+      "title": "Hazırsın!",
+      "text": "İlk maçını oluşturarak ya da bir kadroya katılarak başla. İyi maçlar!"
+    },
+    "next": "İleri",
+    "prev": "Geri",
+    "start": "Başlayalım"
   }
 }

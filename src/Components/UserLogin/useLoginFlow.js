@@ -8,6 +8,7 @@ import { apiErrorMessage } from '../../utils/format';
 import { homePathFor, roleOf, ROLE } from '../../utils/roles';
 import { takeReturnTo } from '../../utils/returnTo';
 import { clearPendingInvite, readPendingInvite } from '../Invite/pendingInvite';
+import { markWelcomeTour } from '../../layout/WelcomeTour';
 
 /**
  * Giriş yanıtı (AuthLoginResponse) sonrası ortak akış — kullanıcı adı/şifre, Google ve Facebook için aynı:
@@ -50,12 +51,14 @@ export default function useLoginFlow() {
     navigate(homePathFor(player), { replace: true });
   }, [navigate, t]);
 
-  const finish = useCallback((data, { successMessage } = {}) => {
+  const finish = useCallback((data, { successMessage, firstLogin } = {}) => {
     if (!data || !data.token || !data.player) {
       message.error(t('auth:login.failed'));
       return;
     }
     saveSession(data);
+    // İlk giriş (kayıt ya da yeni sosyal hesap) → ana sayfada bir kez tanıtım turu
+    if ((firstLogin || data.isNew) && roleOf(data.player) === ROLE.PLAYER) markWelcomeTour(data.player);
     if (data.consentRequired) {
       setAccepted(false);
       setNoticeRead(false);
