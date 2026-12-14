@@ -1,7 +1,8 @@
 import { Button, Form, Input, Row, Col, message, Checkbox, Select, Upload } from "antd";
 import { LockOutlined, UserOutlined, MailOutlined, HomeOutlined, NumberOutlined, UploadOutlined, ColumnHeightOutlined, DashboardOutlined } from "@ant-design/icons";
 import { useNavigate, Link } from "react-router-dom";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { footballApi } from '../../api/football';
 import { Trans, useTranslation } from "react-i18next";
 import AuthShell from "./AuthShell";
 import { api } from '../../api/config';
@@ -40,6 +41,14 @@ const RegisterForm = () => {
   const needLetterDigit = usePublicParam('auth.passwordRequireLetterAndDigit') === true;
   const { finish, termsModal } = useLoginFlow();
   const [submitting, setSubmitting] = useState(false);
+  // Tuttuğun takım (isteğe bağlı): Süper Lig kulüpleri; liste gelmezse alan gizlenir
+  const [clubs, setClubs] = useState(null);
+  useEffect(() => {
+    footballApi
+      .clubs()
+      .then((r) => setClubs(r?.clubs || []))
+      .catch(() => setClubs([]));
+  }, []);
 
   const passwordRules = [
     { required: true, message: t('auth:register.passwordRequired') },
@@ -64,6 +73,7 @@ const RegisterForm = () => {
       password: values.password,
       address: values.address,
       city: values.city || null,
+      favoriteClubId: values.favoriteClubId || null,
       // İsteğe bağlı alanlar: boşsa 0 (= belirtilmemiş; profil sayfaları 0'ı göstermez). Sunucu tam sayı bekler.
       size: optionalInt(values.size),
       weight: optionalInt(values.weight),
@@ -254,6 +264,31 @@ const RegisterForm = () => {
               <Select allowClear showSearch optionFilterProp="label" options={provinceOptions()} placeholder={t('auth:register.cityPlaceholder')} />
             </Form.Item>
           </Col>
+          {clubs?.length !== 0 && (
+            <Col xs={24} md={12}>
+              <Form.Item
+                name="favoriteClubId"
+                label={t('auth:register.favoriteClub')}
+                tooltip={t('auth:register.favoriteClubInfo')}
+                extra={t('auth:register.favoriteClubHint')}
+              >
+                <Select
+                  allowClear
+                  showSearch
+                  loading={clubs === null}
+                  optionFilterProp="label"
+                  placeholder={t('auth:register.favoriteClubPlaceholder')}
+                  options={(clubs || []).map((c) => ({ value: c.id, label: c.name, badge: c.badge }))}
+                  optionRender={(o) => (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      {o.data.badge && <img src={`${o.data.badge}/tiny`} alt="" width={18} height={18} style={{ objectFit: 'contain' }} />}
+                      {o.data.label}
+                    </span>
+                  )}
+                />
+              </Form.Item>
+            </Col>
+          )}
         </Row>
 
         <h3 className="mb-auth__section"><span>03</span> {t('auth:register.sections.physical')} <small>{t('auth:register.optionalShort')}</small></h3>

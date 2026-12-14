@@ -203,3 +203,11 @@
   background: rgba(var(--mb-primary-rgb), 0.12) !important;
   font-weight: 600;
 }
+
+.mb-club-row {
+  cursor: pointer;
+}
+
+.mb-club-row:hover td {
+  background: rgba(var(--mb-primary-rgb), 0.06) !important;
+}

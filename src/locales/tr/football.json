@@ -26,5 +26,8 @@
   "tableTitle": "Süper Lig {{season}} puan durumu",
   "col": { "rank": "#", "club": "Takım", "played": "O", "win": "G", "draw": "B", "loss": "M", "gd": "AV", "points": "P" },
   "source": "Kaynak: TheSportsDB · Güncelleme {{time}}",
+  "tableHint": "Fikstürünü ve son maçlarını görmek için bir takıma dokun.",
+  "backToTable": "Puan durumu",
+  "makeMine": "{{name}} tuttuğum takım olsun",
   "tableNote": "Tablo oynanan maçlardan puan, averaj ve atılan gole göre hesaplanır; resmi sıralamadan farklı olabilir."
 }
