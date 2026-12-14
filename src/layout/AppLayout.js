@@ -21,6 +21,7 @@ import {
   TeamOutlined,
   UserOutlined,
   UsergroupAddOutlined,
+  CompassOutlined,
 } from '@ant-design/icons';
 import { logout } from '../api/config';
 import { usePlayerPreferencesSync } from '../api/playerSettings';
@@ -28,7 +29,7 @@ import { useMessages } from '../messaging/MessagesContext';
 import { PlayerAvatar } from '../ui';
 import { fullName, getCurrentUser } from '../utils/format';
 import NotificationBell from './NotificationBell';
-import WelcomeTour from './WelcomeTour';
+import WelcomeTour, { markWelcomeTour } from './WelcomeTour';
 import InstallPrompt from './InstallPrompt';
 import InvitesButton from './InvitesButton';
 import { themeMenuItem } from '../theme/ThemeSwitch';
@@ -269,6 +270,16 @@ export default function AppLayout() {
       { key: 'invites', icon: <InboxOutlined />, label: t('layout:userMenu.invites'), onClick: () => navigate('/invites') },
       { key: 'team', icon: <UsergroupAddOutlined />, label: t('layout:userMenu.myTeams'), onClick: () => navigate('/team') },
       { key: 'settings', icon: <SettingOutlined />, label: t('layout:userMenu.settings'), onClick: () => navigate('/settings') },
+      {
+        key: 'guide',
+        icon: <CompassOutlined />,
+        label: t('layout:userMenu.guide'),
+        // Tanıtım turunu yeniden başlat (ana sayfada açılır)
+        onClick: () => {
+          markWelcomeTour(user);
+          navigate('/home', { state: { tour: Date.now() } });
+        },
+      },
       { type: 'divider' },
       themeMenuItem(),
       { type: 'divider' },

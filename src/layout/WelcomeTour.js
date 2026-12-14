@@ -37,7 +37,7 @@ const pick = (...selectors) => () => {
 
 export default function WelcomeTour() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function WelcomeTour() {
     // Ana sayfa kartları yüklensin diye kısa gecikme
     const timer = setTimeout(() => setOpen(true), 900);
     return () => clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, key]); // key: menüden "Uygulama rehberi" ile /home'a yeniden gelindiğinde de açılır
 
   const close = () => {
     localStorage.removeItem(KEY);
