@@ -1,12 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Marker, Popup, useMap } from 'react-leaflet';
+import { Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import 'leaflet-routing-machine';
 import { App, Button, Card, Col, DatePicker, Input, Rate, Row, Segmented, Select, Skeleton, Switch, Tag, Tooltip } from 'antd';
 import {
   AimOutlined,
+  BorderOuterOutlined,
+  CloseOutlined,
   AppstoreOutlined,
   CarOutlined,
   CloudOutlined,
@@ -31,6 +33,7 @@ import { AMENITIES, formatPrice, venuesApi } from '../../api/venues';
 import { EmptyState, PageHeader } from '../../ui';
 import { apiErrorMessage, mediaUrl } from '../../utils/format';
 import { MbMap, venuePinIcon } from '../../ui/map/mapKit';
+import { distanceKm, formatDistance, inBounds } from '../../utils/geo';
 import './Venues.css';
 
 /* =================== Ortak yardımcılar (VenueDetail / CreateMatch de kullanır) =================== */
@@ -164,6 +167,35 @@ export function Routing({ from, to }) {
   return null;
 }
 
+/**
+ * Kullanıcı haritayı elle kaydırınca / yakınlaştırınca haber verir ("Bu bölgede ara" düğmesi için).
+ * İşarete dokunma, konum düğmesi ve programla yapılan uçuşlar (flyTo / fitBounds) sayılmaz.
+ */
+function AreaWatcher({ onMoved }) {
+  const touched = useRef(false);
+  const map = useMapEvents({
+    moveend: () => {
+      if (!touched.current) return;
+      touched.current = false;
+      onMoved(map.getBounds());
+    },
+  });
+  useEffect(() => {
+    const el = map.getContainer();
+    const mark = (e) => {
+      if (e.target.closest?.('.leaflet-marker-icon, .mb-map-btn, .leaflet-popup')) return;
+      touched.current = true;
+    };
+    el.addEventListener('pointerdown', mark);
+    el.addEventListener('wheel', mark, { passive: true });
+    return () => {
+      el.removeEventListener('pointerdown', mark);
+      el.removeEventListener('wheel', mark);
+    };
+  }, [map]);
+  return null;
+}
+
 /* =================== Tesis kartı =================== */
 function VenueCard({ v, onOpen, showFree }) {
   const { t } = useTranslation();
@@ -185,6 +217,7 @@ function VenueCard({ v, onOpen, showFree }) {
           <h3>{v.name}</h3>
           <span>
             <EnvironmentOutlined /> {[v.district, v.city].filter(Boolean).join(', ')}
+            {v.distance != null && <b className="mb-venue-distance">{formatDistance(v.distance)}</b>}
           </span>
         </div>
       </div>
@@ -237,6 +270,9 @@ export default function Venues() {
   const [userAccuracy, setUserAccuracy] = useState(null);
   const [selected, setSelected] = useState(null);
   const [route, setRoute] = useState(false);
+  const [sort, setSort] = useState('auto'); // auto: konum varsa en yakın, yoksa önerilen
+  const [area, setArea] = useState(null); // "Bu bölgede ara" ile seçilen harita alanı
+  const [movedTo, setMovedTo] = useState(null); // elle kaydırılan alan (düğme görünür)
 
   const dateKey = date ? date.format('YYYY-MM-DD') : undefined;
 
@@ -264,9 +300,44 @@ export default function Venues() {
     );
   }, [view, userPosition]);
 
+  // Konum izni daha önce verildiyse liste görünümünde de sessizce al (uzaklık + en yakın sıralama)
+  useEffect(() => {
+    if (userPosition || !navigator.permissions?.query) return;
+    navigator.permissions
+      .query({ name: 'geolocation' })
+      .then((st) => {
+        if (st.state !== 'granted') return;
+        navigator.geolocation?.getCurrentPosition((p) => {
+          setUserPosition([p.coords.latitude, p.coords.longitude]);
+          setUserAccuracy(p.coords.accuracy);
+        });
+      })
+      .catch(() => {});
+  }, [userPosition]);
+
+  // Harita kapanınca alan filtresi de kalkar
+  useEffect(() => {
+    if (view !== 'map') {
+      setArea(null);
+      setMovedTo(null);
+    }
+  }, [view]);
+
+  const askLocation = () =>
+    navigator.geolocation?.getCurrentPosition(
+      (p) => {
+        setUserPosition([p.coords.latitude, p.coords.longitude]);
+        setUserAccuracy(p.coords.accuracy);
+      },
+      () => message.info(t('venues:list.sort.locationNeeded'))
+    );
+
   const cities = useMemo(() => [...new Set(venues.map((v) => v.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr')), [venues]);
 
-  const list = useMemo(() => {
+  const sortBy = sort === 'auto' ? (userPosition ? 'nearest' : 'recommended') : sort;
+
+  // Filtreler (harita alanı hariç): haritayı sığdırmak için de kullanılır
+  const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase('tr');
     return venues
       .filter((v) => {
@@ -276,8 +347,30 @@ export default function Venues() {
         if (q && !`${v.name} ${v.district} ${v.city} ${v.address}`.toLocaleLowerCase('tr').includes(q)) return false;
         return true;
       })
-      .sort((a, b) => (date ? (b.freeSlotsToday || 0) - (a.freeSlotsToday || 0) : 0) || (b.rating || 0) - (a.rating || 0));
-  }, [venues, city, campaignOnly, amenityFilter, search, date]);
+      .map((v) => ({ ...v, distance: userPosition && v.coords ? distanceKm(userPosition, v.coords) : null }));
+  }, [venues, city, campaignOnly, amenityFilter, search, userPosition]);
+
+  const list = useMemo(() => {
+    const byRecommended = (a, b) => (date ? (b.freeSlotsToday || 0) - (a.freeSlotsToday || 0) : 0) || (b.rating || 0) - (a.rating || 0);
+    const cmp = {
+      recommended: byRecommended,
+      nearest: (a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || byRecommended(a, b),
+      cheapest: (a, b) => (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity) || byRecommended(a, b),
+      mostFree: (a, b) => (b.freeSlotsToday || 0) - (a.freeSlotsToday || 0) || byRecommended(a, b),
+    }[sortBy];
+    return filtered.filter((v) => view !== 'map' || inBounds(area, v.coords)).sort(cmp);
+  }, [filtered, sortBy, date, view, area]);
+
+  const clearArea = () => {
+    setArea(null);
+    setMovedTo(null);
+  };
+
+  const searchArea = () => {
+    setArea(movedTo);
+    setMovedTo(null);
+    if (selected && !inBounds(movedTo, selected.coords)) setSelected(null);
+  };
 
   const toggleAmenity = (key, on) => setAmenityFilter((f) => (on ? [...f, key] : f.filter((k) => k !== key)));
   const open = (v) => navigate(`/venues/${v.stadiumId}${dateKey ? `?date=${dateKey}` : ''}`);
@@ -327,6 +420,22 @@ export default function Venues() {
             <Switch size="small" checked={campaignOnly} onChange={setCampaignOnly} />
             <TagOutlined /> {t('venues:list.campaignOnly')}
           </label>
+          <Select
+            value={sortBy}
+            onChange={(v) => {
+              setSort(v);
+              if (v === 'nearest' && !userPosition) askLocation();
+            }}
+            className="mb-venue-filters__sort"
+            popupMatchSelectWidth={false}
+            options={[
+              { value: 'recommended', label: t('venues:list.sort.recommended') },
+              { value: 'nearest', label: t('venues:list.sort.nearest') },
+              { value: 'cheapest', label: t('venues:list.sort.cheapest') },
+              { value: 'mostFree', label: t('venues:list.sort.mostFree') },
+            ]}
+            aria-label={t('venues:list.sort.label')}
+          />
         </div>
         <div className="mb-venue-filters__chips">
           {AMENITIES.map((a) => (
@@ -381,7 +490,14 @@ export default function Venues() {
         <Row gutter={[20, 20]}>
           {/* Telefonda önce harita, sonra liste */}
           <Col xs={{ span: 24, order: 2 }} lg={{ span: 8, order: 1 }}>
-            <Card className="mb-venue-side" styles={{ body: { padding: 12 } }} title={<span><UnorderedListOutlined /> {t('venues:list.venueCount', { count: list.length })}</span>}>
+            <Card className="mb-venue-side" styles={{ body: { padding: 12 } }} title={<span><UnorderedListOutlined /> {t('venues:list.venueCount', { count: list.length })}</span>}
+              extra={
+                area ? (
+                  <Button size="small" type="link" icon={<CloseOutlined />} onClick={clearArea}>
+                    {t('venues:list.area.clear')}
+                  </Button>
+                ) : null
+              }>
               {loading ? (
                 <Skeleton active paragraph={{ rows: 6 }} />
               ) : list.length === 0 ? (
@@ -406,6 +522,7 @@ export default function Venues() {
                         <span>
                           <VenueRating rating={v.rating} count={v.reviewCount} compact />
                           {v.minPrice != null && <em>{formatPrice(v.minPrice)}+</em>}
+                          {v.distance != null && <b className="mb-venue-distance">{formatDistance(v.distance)}</b>}
                         </span>
                       </span>
                       {v.hasActiveCampaign && <FireOutlined className="mb-venue-side__deal" />}
@@ -416,7 +533,17 @@ export default function Venues() {
             </Card>
           </Col>
           <Col xs={{ span: 24, order: 1 }} lg={{ span: 16, order: 2 }}>
-            <Card styles={{ body: { padding: 12 } }}>
+            <Card styles={{ body: { padding: 12 } }} className="mb-venue-mapwrap">
+              <div className="mb-venue-maplegend">
+                <span className="mb-venue-maplegend__dot" />
+                {t('venues:list.legend', { day: date ? date.format('D MMMM') : t('venues:list.today') })}
+                {area && <Tag className="mb-venue-maplegend__area" closable onClose={clearArea}>{t('venues:list.area.active')}</Tag>}
+              </div>
+              {movedTo && (
+                <Button type="primary" shape="round" icon={<BorderOuterOutlined />} className="mb-venue-searcharea" onClick={searchArea}>
+                  {t('venues:list.area.search')}
+                </Button>
+              )}
               <MbMap
                 center={userPosition || DEFAULT_CENTER}
                 zoom={userPosition ? 12 : 6}
@@ -427,9 +554,13 @@ export default function Venues() {
                   setUserAccuracy(loc.accuracy);
                 }}
               >
-                {!userPosition && !selected?.coords && <FitAll points={list.filter((v) => v.coords).map((v) => v.coords)} />}
+                <AreaWatcher onMoved={setMovedTo} />
+                {!userPosition && !selected?.coords && !area && <FitAll points={filtered.filter((v) => v.coords).map((v) => v.coords)} />}
                 {selected?.coords && <FlyTo center={selected.coords} zoom={15} />}
-                {list
+                {/* Konum gelince kullanıcının çevresine yaklaş (bir şey seçili değilse) */}
+                {userPosition && !selected?.coords && !area && <FlyTo center={userPosition} zoom={12} />}
+                {/* İşaretler alandan bağımsız hep görünür (nereye kaydıracağını gör); liste alana göre süzülür */}
+                {filtered
                   .filter((v) => v.coords)
                   .map((v) => (
                     <Marker
@@ -440,7 +571,16 @@ export default function Venues() {
                         active: selected?.stadiumId === v.stadiumId,
                         hot: !!v.hasActiveCampaign,
                         hotLabel: t('common:map.campaign'),
-                        badge: selected?.stadiumId === v.stadiumId && v.minPrice != null ? `${formatPrice(v.minPrice)}+` : null,
+                        dim: !v.freeSlotsToday,
+                        tone: v.freeSlotsToday ? 'free' : '',
+                        badge:
+                          selected?.stadiumId === v.stadiumId
+                            ? [v.minPrice != null && `${formatPrice(v.minPrice)}+`, v.freeSlotsToday ? t('venues:list.freeShort', { count: v.freeSlotsToday }) : null]
+                                .filter(Boolean)
+                                .join(' · ') || null
+                            : v.freeSlotsToday
+                              ? String(v.freeSlotsToday)
+                              : null,
                       })}
                       zIndexOffset={selected?.stadiumId === v.stadiumId ? 1000 : 0}
                       eventHandlers={{ click: () => select(v) }}
@@ -449,6 +589,9 @@ export default function Venues() {
                         <strong>{v.name}</strong>
                         <br />
                         {v.minPrice != null && t('venues:list.popupPriceFrom', { price: formatPrice(v.minPrice) })}
+                        <br />
+                        {v.freeSlotsToday ? t('venues:shared.freeSlots', { count: v.freeSlotsToday }) : t('venues:shared.noFreeSlots')}
+                        {v.distance != null && <> · {formatDistance(v.distance)}</>}
                       </Popup>
                     </Marker>
                   ))}
@@ -462,6 +605,11 @@ export default function Venues() {
                 <div className="mb-venue-mapcard__text">
                   <h3>{selected.name}</h3>
                   <span>{selected.address}</span>
+                  {selected.distance != null && (
+                    <span className="mb-venue-mapcard__meta">
+                      {t('venues:list.distanceAway', { distance: formatDistance(selected.distance) })}
+                    </span>
+                  )}
                   <AmenityIcons amenities={selected.amenities} size="sm" />
                 </div>
                 <div className="mb-venue-mapcard__actions">

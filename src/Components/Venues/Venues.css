@@ -817,3 +817,63 @@
   color: var(--mb-text-2);
   font-size: 13px;
 }
+
+/* ---------- Uzaklık, sıralama, harita alanı ---------- */
+.mb-venue-distance {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  background: rgba(22, 163, 74, 0.16);
+  color: #16a34a;
+  white-space: nowrap;
+}
+.mb-venue-card__title .mb-venue-distance {
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+}
+.mb-venue-filters__sort {
+  min-width: 150px;
+}
+.mb-venue-mapwrap .ant-card-body {
+  position: relative;
+}
+.mb-venue-maplegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 8px 2px;
+  font-size: 12px;
+  color: var(--mb-text-muted, inherit);
+}
+.mb-venue-maplegend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #16a34a;
+  flex: none;
+}
+.mb-venue-maplegend__area {
+  margin-inline-end: 0;
+}
+.mb-venue-searcharea {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.mb-venue-mapcard__meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: #16a34a;
+}
+@media (max-width: 575px) {
+  .mb-venue-filters__sort {
+    flex: 1 1 100%;
+  }
+}

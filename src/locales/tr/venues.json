@@ -84,7 +84,24 @@
     },
     "emptyNoneHint": "Anlaşmalı sahalar yakında burada olacak. Şimdilik istediğin sahada maç kurabilirsin.",
     "externalHint": "Sahan listede yok mu?",
-    "externalCta": "İstediğin sahada maç kur"
+    "externalCta": "İstediğin sahada maç kur",
+    "sort": {
+      "label": "Sıralama",
+      "recommended": "Önerilen",
+      "nearest": "En yakın",
+      "cheapest": "En ucuz",
+      "mostFree": "En çok boş saat",
+      "locationNeeded": "En yakına göre sıralamak için konum izni ver."
+    },
+    "legend": "Yeşil sayı: {{day}} boş saat · soluk işaret: dolu",
+    "today": "bugün",
+    "freeShort": "{{count}} boş",
+    "distanceAway": "{{distance}} uzakta",
+    "area": {
+      "search": "Bu bölgede ara",
+      "active": "Harita alanı",
+      "clear": "Tümünü göster"
+    }
   },
   "slotPicker": {
     "prevDays": "Önceki günler",

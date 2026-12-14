@@ -72,16 +72,17 @@ const pinCache = new Map();
 /**
  * Markalı saha iğnesi (L.divIcon).
  * active: seçili (büyük, vurgulu) · hot: kampanya rozeti · badge: iğnenin üstünde kısa etiket (ör. fiyat)
+ * dim: o gün boş saati yok (soluk) · tone: etiket rengi ('free' = yeşil)
  */
-export function venuePinIcon({ active = false, hot = false, badge = null, hotLabel = '' } = {}) {
-  const key = `${active ? 1 : 0}|${hot ? 1 : 0}|${badge || ''}|${hotLabel}`;
+export function venuePinIcon({ active = false, hot = false, badge = null, hotLabel = '', dim = false, tone = '' } = {}) {
+  const key = `${active ? 1 : 0}|${hot ? 1 : 0}|${badge || ''}|${hotLabel}|${dim ? 1 : 0}|${tone}`;
   const cached = pinCache.get(key);
   if (cached) return cached;
   const w = active ? 42 : 30;
   const h = Math.round((w * 39) / 30);
   const html =
-    `<div class="mb-pin${active ? ' is-active' : ''}" style="width:${w}px;height:${h}px">` +
-    (badge ? `<span class="mb-pin__badge">${esc(badge)}</span>` : '') +
+    `<div class="mb-pin${active ? ' is-active' : ''}${dim ? ' is-dim' : ''}" style="width:${w}px;height:${h}px">` +
+    (badge ? `<span class="mb-pin__badge${tone ? ` is-${tone}` : ''}">${esc(badge)}</span>` : '') +
     (hot ? `<span class="mb-pin__hot" title="${esc(hotLabel)}">%</span>` : '') +
     PIN_SVG +
     '</div>';

@@ -201,6 +201,26 @@
   border-color: transparent;
 }
 
+/* boş saat sayısı rozeti (seçili değilken küçük, yeşil) */
+.mb-pin__badge.is-free {
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 16px;
+  background: #16a34a;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.mb-pin.is-active .mb-pin__badge.is-free {
+  background: var(--mb-primary-fill);
+  color: var(--mb-primary-ink);
+}
+
+/* o gün boş saati olmayan tesis: soluk */
+.mb-pin.is-dim:not(.is-active) {
+  opacity: 0.5;
+  filter: grayscale(0.85);
+}
+
 /* kampanya rozeti */
 .mb-pin__hot {
   position: absolute;
